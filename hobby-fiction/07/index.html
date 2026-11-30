@@ -1,0 +1,970 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hobby Fiction #07 · 30 November 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #1E110E;
+  --desk-raised: #2E1A16;
+  --desk-line: #4A2C26;
+  --paper: #FBE9E4;
+  --ink: #2B1512;
+  --accent: #F06A5C;
+  --muted: #C98E84;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(43, 27, 18, 0.28), rgba(43, 27, 18, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(43, 27, 18, 0.28), rgba(43, 27, 18, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(30, 20, 13, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Template 1: white pages, one warm accent (terracotta, saturation close to the reference teal), Playfair display + Figtree body */
+.t1 {
+  --acc: #A0522D; --tint: #F4DFD3; --tint2: #E8C0A9; --paper: #FFFBF7; --ink: #2A1810; --soft: #5A4034; --mute: #8F6A58; --on: #FFF8F3; --on-soft: #F5D7C7; --gold: #D08A2B;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #EFB0A4 0deg 9deg, #F9E0DA 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #C2584A; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #3A1814; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(255, 248, 241, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(255, 248, 241, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+/* Longer agenda */
+.t1.bk .bk-top { height: 770px; }
+.t1.bk .cal div { padding: 2px 0; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
+
+<header class="mast">
+  <div><b>Hobby Fiction</b> <span>Issue #07 · 30 Nov 2026</span></div>
+  <span id="label">Cover</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+<section class="page" aria-label="Page 1: Cover" aria-hidden="true">
+<div class="t1 cv">
+  <div class="cv-top"><span>Issue #07 · Weekly</span><span>30 November 2026</span></div>
+  <div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Hobby Fiction</div><div class="dbl"></div></div>
+  <div class="art cv-art"><img src="https://www.comingsoon.net/wp-content/uploads/sites/3/2026/11/hexed.webp?resize=1200,630" alt="Disney's Hexed" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  <div class="cv-foot">
+    <div class="cv-box acc"><b>31</b>stories this week: animation, series, film, music, games and books</div>
+    <div class="cv-head">
+      <h2>Hexed fails to cast its spell</h2>
+      <p>Disney's first original in three years opens to $32 million over Thanksgiving while The Hunger Games stay on top. Plus The Rings of Power renewed, Silksong's free expansion, Sanderson's Mistborn script and the death of Beach Boy Mike Love.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" aria-label="Page 2: Contents" aria-hidden="true">
+<div class="t1 tc">
+  <div class="tc-l">
+    <h1>Contents</h1>
+    <div class="dbl"></div>
+    <nav class="toc" aria-label="Contents">
+      <a href="#p3" data-goto="2"><span class="t">The week in a minute</span><span class="s">Top 3 and what's coming</span><span class="ln">/ 03</span></a>
+      <a href="#p4" data-goto="3"><span class="t">Animation</span><span class="s">Hexed, Beyond the Spider-Verse, Eminence in Shadow</span><span class="ln">/ 04</span></a>
+      <a href="#p5" data-goto="4"><span class="t">Series</span><span class="s">Rings of Power, Ted Lasso, The Hawk, Blade Runner</span><span class="ln">/ 05</span></a>
+      <a href="#p6" data-goto="5"><span class="t">Film</span><span class="s">Thanksgiving box office, Dune vs Avengers, Blade</span><span class="ln">/ 06</span></a>
+      <a href="#p7" data-goto="6"><span class="t">Music</span><span class="s">Mike Love, Andy Taylor, Ella Langley, LiSA</span><span class="ln">/ 07</span></a>
+      <a href="#p8" data-goto="7"><span class="t">Video games</span><span class="s">Silksong, Zelda, Pokémon, the Japanese charts</span><span class="ln">/ 08</span></a>
+      <a href="#p9" data-goto="8"><span class="t">Books</span><span class="s">Sanderson's Mistborn script, Westeros, Waterstones</span><span class="ln">/ 09</span></a>
+      <a href="#p10" data-goto="9"><span class="t">More news</span><span class="s">The rest of the week in one line each</span><span class="ln">/ 10</span></a>
+      <a href="#p11" data-goto="10"><span class="t">Coming up</span><span class="s">Releases in Spain, 30 November – 6 December</span><span class="ln">/ 11</span></a>
+    </nav>
+  </div>
+  <div class="tc-r acc" aria-hidden="true">
+    <div class="tc-img"><img src="contents.webp" alt=""></div>
+  </div>
+  <span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 3: The week in a minute" aria-hidden="true">
+<div class="t1 wm">
+  <h1>The week in a minute</h1>
+  <div class="box acc"><p>Thanksgiving was a quiet one at the cinema: The Hunger Games: Sunrise on the Reaping held No. 1 and Disney's Hexed opened third with $32 million over five days. Prime Video renewed The Rings of Power for a fourth season, Team Cherry dated Silksong's free Sea of Sorrow expansion and Brandon Sanderson said his Mistborn screenplay is 60% through its second draft. Music lost Beach Boys co-founder Mike Love, at 85.</p></div>
+  <div class="zz">
+    <div class="stack">
+      <h3>Don't miss</h3>
+      <ol class="top3">
+        <li><b>Hexed</b> opens to $32 million over five days, a soft start for Disney's first original in three years. <span class="via">p. 04</span></li>
+        <li><b>The Rings of Power</b> is renewed for season 4, with its showrunners back. <span class="via">p. 05</span></li>
+        <li><b>Hollow Knight: Silksong</b> gets its free Sea of Sorrow expansion on 11 December. <span class="via">p. 08</span></li>
+      </ol>
+    </div>
+    <div class="art"><img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/the-lord-of-the-rings-the-rings-of-power-season-3r.jpg?w=1600&amp;h=900&amp;fit=crop" alt="The Rings of Power" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://www.gematsu.com/wp-content/uploads/2026/11/Sea-of-Sorrow-Date_11-27-26.jpg" alt="Hollow Knight: Silksong – Sea of Sorrow" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <h3>Next week</h3>
+      <p>Dragon Quest Monsters: The Withered World and Rayman Legends Retold arrive on 3 December, and Monster Hunter Wilds reaches Switch 2 on the 4th. That Friday, Ray Gunn and Violent Night 2 open in Spanish cinemas and Steel Ball Run ends its season on Netflix.</p>
+      <p>Full dates are on the back page.</p>
+    </div>
+  </div>
+  <div class="box acc"><p>Every story here is summarised in our own words from outlets such as AP, Anime Corner, CBR, TVLine, Espinof, CBS News, Gematsu, Nintendo Life, Screen Rant and Winter Is Coming, and each one names its source.</p></div>
+  <span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 4: Animation" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Animation</h1><div class="chips"><span class="chip">Disney</span><span class="chip">Spider-Verse</span><span class="chip">Anime</span></div></div>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Walt Disney Animation · Box office</span>
+      <h2 class="tag">Hexed fails to cast its spell</h2>
+      <p>Disney's witch comedy opened third over the US Thanksgiving holiday, with $20 million from Friday to Sunday and $32 million over five days in 3,725 cinemas. With $25 million abroad it stands at $57 million worldwide, against a reported $200 million budget. Audiences gave it an A- CinemaScore; reviews were mixed. Hailee Steinfeld and Rashida Jones voice the witches.</p>
+      <p>It is the studio's first original film in three years, and its start sits near Wish ($31.6 million over five days in 2023). Disney still holds nine of the ten best Thanksgiving openings. Its next animated rival, The Angry Birds Movie 3, arrives at Christmas.</p>
+      <span class="via">Via AP · ComingSoon.net · The Main Street Mouse</span>
+    </div>
+    <div class="art"><img src="https://themainstreetmouse.com/wp-content/uploads/2026/06/Hexed-Poster.webp" alt="Hexed poster" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://www.comicbasics.com/wp-content/uploads/2023/06/Is-Miles-Morales-an-Anomaly-Did-He-Ruin-Earth-42.jpg" alt="Miles Morales in Spider-Verse" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Sony Pictures Animation · 18 June 2027</span>
+      <h2 class="tag">Beyond the Spider-Verse goes live</h2>
+      <p>Sony has opened the film's official website, with a glitching pink-and-blue logo and the date: "exclusively in theaters on June 18, 2027". There is still no public trailer. Bob Persichetti and Justin K. Thompson direct, with Shameik Moore back as Miles, and it is the first Spider-Verse film formatted for IMAX.</p>
+      <span class="via">Via ComicBasics</span>
+    </div>
+    <div class="stack">
+      <span class="kick">Anime film · HIDIVE · 2027</span>
+      <h2 class="tag">The Eminence in Shadow heads to cinemas</h2>
+      <p>Lost Echoes, the franchise's first film, has a new visual and trailer. Studio Nexus animates this sequel to season 2, directed by Kazuya Nakanishi, with Rie Kugimiya joining the cast. HIDIVE will release it outside Japan in 2027.</p>
+      <span class="via">Via Anime Corner</span>
+    </div>
+    <div class="art"><img src="https://static.animecorner.me/2026/11/1795827651-2292a02445ca0a4560021039e823d292.png" alt="The Eminence in Shadow: Lost Echoes" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 5: Series" aria-hidden="true">
+<div class="t1">
+  <div class="hl-band acc"><h1>Series</h1></div>
+  <div class="hl-body">
+    <div class="art hl-hero"><img src="https://s.yimg.com/lo/mysterio/api/eafb1fb8ad6f24f1a086ca37828b77e7684d749d464147d1cefdcda193ab5b0d/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Ftv_insider_639%2Fb20926f3798156f5912538e0bd2e6f7f.jpg" alt="The Rings of Power" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="hl-lead">
+      <div class="stack"><span class="kick">Prime Video · Season 4</span><h2>The Rings of Power forges on</h2></div>
+      <div class="stack"><p>On 24 November Prime Video renewed its Tolkien series for a fourth season, with showrunners J.D. Payne and Patrick McKay staying on. Season three, the one that forges the One Ring, reached 33 million viewers in its first 12 days.</p><p>Pre-production has started, and filming begins at Shepperton Studios in spring 2027. The season three finale arrived on 24 November, a day early.</p><span class="via">Via CBR · TV Insider</span></div>
+    </div>
+    <div class="cols3">
+      <div class="stack">
+        <div class="art"><img src="https://s.yimg.com/lo/mysterio/api/066b63a6b7def33af7de8a35ecc93e199d784db57f3aaf70704317ef2b6d9bc1/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fdigital_trends_973%2Fbb9f775f9284b5e299407e82d6f046e2.jpg" alt="Ted Lasso" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Apple TV · Renewal</span>
+        <h3>Ted Lasso gets season 5</h3>
+        <p>Jason Sudeikis returns. Filming is aimed at around April 2027.</p>
+        <span class="via">Via Digital Trends</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://s.yimg.com/lo/mysterio/api/4b0de52e6880b3a25d4c6ac200ccd5506da79c1fdfa595ae75640490e6894212/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fvariety.com%2Fea1f724b50032111e08b1c76277e7eaf.jpg" alt="The Hawk" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Netflix · Cancelled</span>
+        <h3>The Hawk ends after one season</h3>
+        <p>Will Ferrell's comedy spent three weeks in the global top 10, but its cost was too high.</p>
+        <span class="via">Via Variety</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://www.tvline.com/img/gallery/blade-runner-2099-review-prime-videos-mopey-sci-fi-sequel-leaves-us-stranded-in-a-very-bleak-future/l-intro-1795410686.jpg" alt="Blade Runner 2099" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Prime Video · 25 Nov</span>
+        <h3>Blade Runner 2099 is out</h3>
+        <p>Hunter Schafer and Michelle Yeoh lead; TVLine calls it a "humorless slog".</p>
+        <span class="via">Via TVLine</span>
+      </div>
+    </div>
+  </div>
+  <span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 6: Film" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">Film</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">US box office · Thanksgiving, 25–29 November</span>
+      <h2>The Hunger Games keep the crown</h2>
+      <p>Sunrise on the Reaping led again in its second weekend, with $56.8 million from Friday to Sunday and $83.5 million over five days, for $419.2 million after two weekends. Focker In-Law, which reunites Ben Stiller and Robert De Niro with Ariana Grande, opened second with $39.5 million over five days, ahead of Disney's Hexed.</p>
+      <h3>A quieter holiday</h3>
+      <p>Thanksgiving takings were down more than 23% on last year, though the US year to date is up about 18.7%. Lionsgate spoke of "a lot of repeat business". The next big date is 18 December, when Avengers: Doomsday and Dune: Part Three open on the same day.</p>
+      <span class="via">Via AP</span>
+    </div>
+    <div class="art"><img src="https://i.abcnewsfe.com/a/fc596b49-3886-4294-adac-40e976f74ad3/wirestory_884ada326cf852bac6c47380a5febd1a_16x9.jpg?w=1600" alt="Thanksgiving box office" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://i.blogs.es/5f9bce/dune-3-hype-has-propelled-the-movie-into-production/840_560.jpeg" alt="Dune: Part Three" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Warner Bros. · 18 December</span>
+      <h3>Villeneuve wishes Dune had the date to itself</h3>
+      <p>The director told Time he was "deeply disappointed" to open against Avengers: Doomsday, but the IMAX date could not move. He calls Dune "a small, attractive creature with a lot of power".</p>
+      <span class="via">Via Espinof</span>
+    </div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://i.blogs.es/d33856/captura-de-pantalla-2026-11-23-a-las-14.08.23/840_560.jpeg" alt="Bassam Tariq" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Marvel · Blade</span>
+      <h3>Blade's first director explains his exit</h3>
+      <p>Bassam Tariq says Marvel began casting without a finished script, and that he now needs full control of his work. His new film is Your Mother Your Mother Your Mother.</p>
+      <span class="via">Via Espinof</span>
+    </div>
+  </div>
+  <span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 7: Music" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Music</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://assets3.cbsnewsstatic.com/hub/i/r/2026/11/29/545ee2da-1a9b-43a5-aed4-e4f073c91c3e/thumbnail/1200x630/fa1f6f1a3af3a04e83d02ca5b5baf9f1/gettyimages-2154074657.jpg" alt="Mike Love" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Obituary · 1941–2026</span>
+      <h2>Mike Love, the Beach Boys' voice, dies at 85</h2>
+      <p>The singer died on the night of 28 November, surrounded by his family, his publicist said. He founded the Beach Boys in the early 1960s with his cousins Brian, Carl and Dennis Wilson, and sang lead on No. 1s such as "I Get Around" and "Help Me, Rhonda".</p>
+      <p>The band sold more than 100 million records. Love co-wrote "Kokomo", a No. 1 in 1988, and joined the Songwriters Hall of Fame in 2025. Brian Wilson died last year.</p>
+      <span class="via">Via CBS News · AP</span>
+    </div>
+  </div>
+  <div class="ex-box acc">
+    <div class="stack">
+      <div class="art"><img src="https://101gold.com/wp-content/uploads/sites/31/2026/07/14.png" alt="Andy Taylor" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <h3>Andy Taylor dies at 65</h3>
+      <p>Duran Duran's first guitarist played on Rio and co-founded Power Station.</p>
+      <span class="via">Via 101 Gold</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://925xtu.com/uploads/2026/11/Beasley-Split-Images-54.png?auto=webp" alt="Ella Langley" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <h3>Ella Langley ties Drake</h3>
+      <p>"Choosin' Texas" logs its 29th week at No. 1 on the Hot 100.</p>
+      <span class="via">Via Backstage Country</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://www.sonymusic.co.jp/adm_image/common/artist_image/73100000/73100441/artist_photo/71574.jpg" alt="LiSA" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <h3>LiSA's best-of lands</h3>
+      <p>LiSA BEST -LOUD- is out on 2 December: 34 songs, "Gurenge" included.</p>
+      <span class="via">Via Sony Music Japan</span>
+    </div>
+  </div>
+  <span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 8: Video games" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l acc">
+    <h1>Video games</h1>
+    <span class="kick">Team Cherry · Free expansion</span>
+    <h2>Silksong sets sail on 11 December</h2>
+    <p>Team Cherry has dated Sea of Sorrow, the free expansion for Hollow Knight: Silksong, for 11 December. Players will travel above and beneath Pharloom's forgotten ocean, to islands, forts and underwater caverns, with new bosses and more music by Christopher Larkin.</p>
+    <div class="art"><img src="https://www.gematsu.com/wp-content/uploads/2026/11/Sea-of-Sorrow-Date_11-27-26.jpg" alt="Silksong: Sea of Sorrow" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <p>The same day the studio launched Team Cherry Presents, a label for other indies. Its first game is The Botanist and the Translator, a plant mystery by Makoto Koji for PC.</p>
+    <span class="via">Via Gematsu</span>
+  </div>
+  <div class="sp-r">
+    <h2>Also this week</h2>
+    <div class="item">
+      <span class="n">01 · Zelda · Switch 2</span>
+      <h3>Ocarina of Time gets patch 1.1.2</h3>
+      <p>Nintendo has fixed a bug that blocked the "Malon's Friend" event, plus several smaller issues.</p>
+      <span class="via">Via Nintendo Life</span>
+    </div>
+    <hr>
+    <div class="art"><img src="https://images.nintendolife.com/dc7b1435d1646/1280x720.jpg" alt="The Legend of Zelda: Ocarina of Time" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="item">
+      <span class="n">02 · Japan charts</span>
+      <h3>GTA VI tops Famitsu, Zelda second</h3>
+      <p>GTA VI sold 200,759 on PS5 in its first week; Ocarina of Time passes 658,000.</p>
+      <span class="via">Via Gematsu</span>
+    </div>
+    <div class="item">
+      <span class="n">03 · Pokémon</span>
+      <h3>Winds and Waves starters go plush</h3>
+      <p>Browt, Pombon and Gecqua plushies go on sale in Japan in early December.</p>
+      <span class="via">Via My Nintendo News · Siliconera</span>
+    </div>
+    <div class="item">
+      <span class="n">04 · The Eminence in Shadow</span>
+      <h3>Phantom Echoes is dated</h3>
+      <p>The action RPG arrives on PS5, Switch 2 and PC on 13 May 2027.</p>
+      <span class="via">Via Gematsu</span>
+    </div>
+  </div>
+  <span class="pnum l on">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 9: Books" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Books</h1><div class="chips"><span class="chip">Sanderson</span><span class="chip">Westeros</span><span class="chip">Prizes</span></div></div>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Brandon Sanderson · Mistborn and Riftwake</span>
+      <h2 class="tag">The Mistborn script is 60% redrafted</h2>
+      <p>In his weekly update, Sanderson said the second draft of the Mistborn film screenplay is "60%" done, though he is "not 100% sure" how close he is to finishing and the writing "might slow for a little bit". Apple TV bought the rights to his Cosmere in January 2026, and he turned in a first draft in July.</p>
+      <p>He is also 20% through revising the third and final Riftwake book, co-written with Janci Patterson, which has no title or date yet. Blightfall came out in September and Songrise is due in summer 2027. Stormlight Archive and Skyward series are in development too.</p>
+      <span class="via">Via Screen Rant · CBR</span>
+    </div>
+    <div class="art"><img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/mistborn-steve-argyle-endpaper-vin.jpg?w=1600&amp;h=900&amp;fit=crop" alt="Mistborn art of Vin" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_0,w_1920,h_1080/c_fill,w_1440,ar_1440:810,f_auto,q_auto,g_auto/images/ImageExchange/mmsport/385/01m88ev4gwxfevs2wztg.jpg" alt="House of the Dragon" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">George R. R. Martin · HBO</span>
+      <h2 class="tag">House of the Dragon may recast young Targaryens</h2>
+      <p>According to a fan account, not HBO, Jaehaera, Aegon and Viserys will get new actors before filming. Ryan Condal says the final season shoots in early 2027 for release in 2028.</p>
+      <span class="via">Via Winter Is Coming</span>
+    </div>
+    <div class="stack">
+      <span class="kick">Waterstones · Book of the Year</span>
+      <h2 class="tag">London Falling takes the prize</h2>
+      <p>Patrick Radden Keefe's investigation into the death of a London teenager won, chosen by booksellers from 20 titles. Taiwan Travelogue was named fiction book of the year.</p>
+      <span class="via">Via The Arts Shelf</span>
+    </div>
+    <div class="art"><img src="https://theartsshelf.com/wp-content/uploads/2026/11/Waterstones-Book-of-the-Year-2026.jpg" alt="Waterstones Book of the Year 2026" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 10: More news" aria-hidden="true">
+<div class="t1 mn">
+  <div class="mn-head"><h1 class="h-page">More news</h1><p>The rest of the week in one line each.</p></div>
+  <div class="dbl"></div>
+  <div class="mn-list">
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Shrek 5's new designs divide fans</b><span>A teaser with the Three Little Pigs drew comparisons to mobile-game ads. It opens 30 June 2027.</span><i>Via Creative Bloq</i></div></div>
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Ado sings for Kindergarten WARS</b><span>The anime, out in April 2027, shows a new trailer with her opening theme.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Fool Night arrives on Netflix</b><span>The 12-episode series is the first joint work by SUNRISE and SHAFT.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Series</span><div><b>Yaga is renewed for season 2</b><span>Carrie-Anne Moss returns to Bell Media's Canadian thriller.</span><i>Via IsMyShowCancelled</i></div></div>
+      <div class="mn-row"><span class="kick">Series</span><div><b>Amy Poehler starts digging on Peacock</b><span>All ten episodes of Dig, with Hugh Laurie, came out on 23 November.</span><i>Via Bill Frost</i></div></div>
+      <div class="mn-row"><span class="kick">Music</span><div><b>RADWIMPS share a live "Shabadaba"</b><span>The video comes from November's fan-club tour.</span><i>Via radwimps.jp</i></div></div>
+      <div class="mn-row"><span class="kick">Video games</span><div><b>Kingdom Hearts IV hype lifts Square Enix's catalogue</b><span>Older titles sold 12.59 million units in the half year.</span><i>Via Noisy Pixel</i></div></div>
+      <div class="mn-row"><span class="kick">Books</span><div><b>Sarah J. Maas tops every list</b><span>A Court of Splintered Harmony is on all five big US bestseller lists.</span><i>Via Book Riot</i></div></div>
+      <div class="mn-row"><span class="kick">Books</span><div><b>Goodreads Choice winners on 3 December</b><span>The final round of voting closed on 29 November.</span><i>Via Book Riot</i></div></div>
+  </div>
+  <span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 11: Coming up" aria-hidden="true">
+<div class="t1 bk">
+  <div class="bk-top">
+    <div class="bk-block acc">
+      <h1>Coming up</h1>
+      <div class="cal">
+        <div><span>3 Dec</span><p><b>Dragon Quest Monsters: The Withered World</b><i>PS5, Xbox Series, Switch 2, PC · Games</i></p></div>
+        <div><span>3 Dec</span><p><b>Rayman Legends Retold</b><i>PS5, Xbox Series, Switch 2, PC · Games</i></p></div>
+        <div><span>3 Dec</span><p><b>Warhammer 40,000: Dawn of War IV</b><i>PC · Games</i></p></div>
+        <div><span>4 Dec</span><p><b>Monster Hunter Wilds</b><i>Switch 2 · Games</i></p></div>
+        <div><span>4 Dec</span><p><b>Steel Ball Run: JoJo's Bizarre Adventure (season finale)</b><i>Netflix · Anime</i></p></div>
+        <div><span>4 Dec</span><p><b>Ray Gunn</b><i>Cinemas in Spain · Animation</i></p></div>
+        <div><span>4 Dec</span><p><b>Momonsters: The Christmas Movie</b><i>Cinemas in Spain · Animation</i></p></div>
+        <div><span>4 Dec</span><p><b>Violent Night 2 (Noche de paz 2)</b><i>Cinemas in Spain · Film</i></p></div>
+        <div><span>4 Dec</span><p><b>Club Kid</b><i>Cinemas in Spain · Film</i></p></div>
+      </div>
+      <p class="bk-note">Release dates in Spain, 30 November – 6 December. Every story in Hobby Fiction is a summary written for this issue, with its sources credited.</p>
+    </div>
+    <div class="bk-strip"></div>
+  </div>
+
+  <div class="art bk-art" role="img" aria-label="Illustration: a cinema at dusk with a marquee reading See you next week">
+<svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#F4DFD3"/><rect y="150" width="800" height="120" fill="#E8B79C"/><rect y="270" width="800" height="210" fill="#C9744A"/>
+      <circle cx="640" cy="230" r="70" fill="#FFFBF7"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#5A3020"/>
+      <rect x="250" y="150" width="300" height="330" fill="#7E3E22" stroke="#2A1810" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#2A1810"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FFFBF7" stroke="#2A1810" stroke-width="6"/>
+      <g fill="#D08A2B"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="32" fill="#2A1810">SEE YOU NEXT WEEK</text>
+      <g fill="#2A1810"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#D08A2B" stroke="#2A1810" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#2A1810"/>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="All pages" title="All pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Autoplay" aria-pressed="false" title="Autoplay"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="First page" title="First page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Current page, type a number and press Enter"><span id="total">/ 11</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Last page" title="Last page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Switch to single page" title="Single / double page"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">All pages</h2><button type="button" class="close" id="thumbsClose">Close</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Cover', 'Contents', 'The week in a minute', 'Animation', 'Series', 'Film', 'Music', 'Video games', 'Books', 'More news', 'Coming up'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('hf-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Switch to single page' : 'Switch to double page');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('hf-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Page ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
