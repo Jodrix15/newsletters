@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Economía y Finanzas #05 · 9 de diciembre de 2026</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!-- Economía y Finanzas #05. Maquetación basada en la plantilla de revista: páginas de 800x1130 px, visor con página doble/única, zoom, miniaturas y botón PDF. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #0F160A;
+  --desk-raised: #1B2612;
+  --desk-line: #34452A;
+  --paper: #F1ECDD;
+  --ink: #2B1B12;
+  --accent: #C6DC8C;
+  --muted: #9DB089;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(29, 36, 16, 0.28), rgba(29, 36, 16, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(29, 36, 16, 0.28), rgba(29, 36, 16, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(15, 22, 10, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Economía y Finanzas: páginas blancas, acento verde hierba con oro viejo, Playfair Display para titulares y Figtree para el texto */
+.t1 {
+  --acc: #557A2B; --tint: #E7EFDB; --tint2: #CCDDB3; --paper: #FBFDF7; --ink: #1A260E; --soft: #435432; --mute: #6D7D59; --on: #F6FAEF; --on-soft: #DAE8C8; --gold: #B4862A;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #C6DAB6 0deg 9deg, #EEF5E8 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #B98C24; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #17240F; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(248, 250, 238, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(248, 250, 238, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* Imágenes de noticias y páginas añadidas */
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.t1 .h-sec { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.t1.nw .rows { gap: 22px 30px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1.nw .rows p { font-size: 13.5px; line-height: 1.5; }
+.rows3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 2px solid var(--tint2); padding-top: 20px; }
+.rows3 .art { height: 120px; }
+.rows3 p { font-size: 13px; line-height: 1.5; }
+.t1.cu { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 20px; }
+.cu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
+.cu-grid .art { height: 150px; }
+.cu-grid h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.cu-grid p { font-size: 13.5px; line-height: 1.5; }
+.cu-n { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; margin-right: 6px; color: var(--acc); }
+.t1.pf .pf-row .art { height: 168px; }
+.t1.bk .bk-top { height: 890px; }
+.t1.bk .bk-block { gap: 18px; padding-top: 50px; }
+.t1.bk .cal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; border-bottom: 1px solid rgba(248, 250, 238, 0.32); }
+.t1.bk .cal div { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 9px 0; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .cal p { margin: 0; }
+.t1.bk .cal span { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-soft); }
+.t1.bk .cal b { font-size: 14.5px; line-height: 1.35; }
+.t1.nw { gap: 18px; }
+.t1.nw .rows .art-main { height: 180px; }
+.rows3 { padding-top: 16px; }
+.rows3 .art { height: 104px; }
+.t1 .hl-hero { flex: none; height: 180px; }
+.t1 .hl-lead, .t1 .hl-body .cols3 { flex: none; }
+.t1 .hl-lead { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.t1 .hl-lead p { font-size: 13.5px; line-height: 1.5; }
+.t1 .hl-body .cols3 .art { height: 112px; }
+.t1 .hl-body .cols3 p { font-size: 13px; }
+.t1.pf { gap: 20px; }
+.t1 .pf-box { grid-template-columns: minmax(0, 1fr) 230px; padding: 24px; }
+.t1 .pf-box p { font-size: 13.5px; line-height: 1.5; }
+.t1 .pf-box .art { min-height: 0; }
+.pf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pf-cols .art { height: 112px; }
+.pf-cols h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.pf-cols p { font-size: 13px; line-height: 1.5; }
+.t1.ex { gap: 20px; }
+.t1 .ex-top .art { height: 300px; }
+.t1 .ex-top p { font-size: 13.5px; line-height: 1.5; }
+.t1 .ex-box { padding: 24px; }
+.t1 .ex-box .art { height: 100px; }
+.t1 .ex-box p { font-size: 13px; }
+.t1 .sp-r .art { height: 150px; flex: none; }
+.t1 .sp-l .art { height: 230px; flex: none; }
+.t1 .sp-l p, .t1 .sp-r .item p { font-size: 13.5px; line-height: 1.5; }
+.t1.mn { gap: 14px; padding-top: 50px; }
+.t1 .mn-row { padding: 9px 0; grid-template-columns: 104px minmax(0, 1fr); }
+.t1 .mn-row b { font-size: 17.5px; }
+.t1 .mn-row div > span { font-size: 13.5px; line-height: 1.42; }
+.t1.nw { gap: 16px; padding-top: 46px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1 .rows3 .art { height: 78px; }
+.t1 .rows3 .h-sec, .t1.nw .h-sec { font-size: 19px; }
+.t1 .cu-grid { gap: 22px 24px; }
+.t1 .cu-grid .art { height: 124px; }
+.t1 .mn-row { padding: 7px 0; }
+.t1 .mn-row > div { gap: 3px; }
+.t1 .mn-row b { font-size: 17px; }
+.t1 .hl-hero { height: 150px; }
+.t1.bk .bk-block { gap: 14px; padding-top: 46px; }
+.t1.bk .cal div { padding: 7px 0; }
+.t1.mn .mn-row div > span { line-height: 1.38; }
+
+/* Economía y Finanzas: ajustes de maquetación propios */
+.t1 .cv-band { font-size: 60px; letter-spacing: 0.01em; padding: 10px 0 12px; }
+.t1.tc .tc-l { padding: 56px 36px 56px 44px; gap: 20px; }
+.t1.tc .tc-l h1 { font-size: 60px; }
+.t1.tc .toc { gap: 9px; }
+.t1.tc .toc a { gap: 2px; }
+.t1.tc .toc .t { font-size: 16.5px; }
+.t1.tc .toc .s { font-size: 12.5px; }
+.t1.tc .toc .ln { font-size: 13px; }
+.t1 .note { font-size: 11.5px !important; line-height: 1.45 !important; color: var(--mute) !important; }
+.t1 .acc .note { color: var(--on-soft) !important; }
+.t1 .chg-box { background: var(--tint); padding: 16px 22px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; align-items: start; border-left: 6px solid var(--gold); }
+.t1 .chg-box h3 { font-size: 21px; font-weight: 700; line-height: 1.15; }
+.t1 .chg-box p { font-size: 13.5px; line-height: 1.5; }
+.qt-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.qt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.qt caption { text-align: left; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; color: var(--ink); padding-bottom: 8px; }
+.qt th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); font-weight: 700; text-align: right; padding: 6px 0; border-bottom: 2px solid var(--acc); }
+.qt th:first-child, .qt td:first-child { text-align: left; }
+.qt td { font-size: 14px; padding: 8px 0; border-bottom: 1px dashed var(--tint2); text-align: right; color: var(--ink); }
+.qt td:first-child { font-weight: 600; }
+.qt .up { color: #2E7D3E; font-weight: 700; }
+.qt .dn { color: #A23B2A; font-weight: 700; }
+.qt.sm td { font-size: 13px; padding: 6px 0; }
+.qt.sm td:first-child { font-weight: 600; padding-right: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--tint); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid var(--gold); }
+.tile .k { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.tile b { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile .c { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .c.up { color: #2E7D3E; } .tile .c.dn { color: #A23B2A; } .tile .c.nd { color: var(--mute); font-size: 12.5px; }
+.tile i { font-style: normal; font-size: 11.5px; color: var(--soft); line-height: 1.35; }
+.t1 .price { padding: 12px 16px; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+.t1 .price b { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; }
+.pf-cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.t1 .pf-cols .kick + h3 { margin-top: 0; }
+.t1.sp .sp-r .qt { margin-bottom: 2px; }
+.t1 .hl-band h1 { font-size: 50px; }
+.t1.ex .ex-box.nart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.t1 .mn-row { grid-template-columns: 126px minmax(0, 1fr); }
+.qt th + th, .qt td + td { padding-left: 10px; }
+.t1.sp .sp-l .art { height: 170px; }
+.t1.sp .sp-r .art { height: 130px; }
+.t1.pf .pf-box h2 { font-size: 28px; }
+.t1.bk .bk-top { height: 720px; }
+.t1.bk .cal { grid-template-columns: minmax(0, 1fr); }
+.t1.bk .cal div { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .bk-top { height: 790px; }
+.t1.ex .ex-box.nart.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div><b>Economía y Finanzas</b> <span>Número 05 · 9 dic 2026</span></div>
+  <span id="label">Portada</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+<section class="page" aria-label="Página 1: Portada" aria-hidden="true">
+<div class="t1 cv">
+  <div class="cv-top"><span>Número 05 · Del 2 al 8 de diciembre</span><span>9 de diciembre de 2026</span></div>
+  <div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Economía y Finanzas</div><div class="dbl"></div></div>
+  <div class="art cv-art"><img src="https://news-api.bloombergtax.com/v1/resize-image?url=https%3A%2F%2Fbloomberg-bna-brightspot.s3.us-east-1.amazonaws.com%2Ffa%2F39%2F0a122b684f40bdd4d8364a77c723%2Fgettyimages-2307458941.jpg&amp;width=1200&amp;height=630&amp;fit=cover&amp;removeAnimation=true&amp;crop=6000x2313%2B0%2B743" alt="Jensen Huang, de Nvidia" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  <div class="cv-foot">
+    <div class="cv-box acc"><b>38</b>noticias: índices, tecnológicas, macro, geopolítica, materias primas, España y bitcoin</div>
+    <div class="cv-head">
+      <h2>Nvidia retrasa sus cuentas y cae un 13&nbsp;% en dos sesiones</h2>
+      <p>Nvidia admite debilidades en sus controles internos y arrastra a los chips. Además: EE. UU. destruye empleo en noviembre, Tesla y SpaceX rompen sus conversaciones de fusión, China ya es el tercer país con más oro y el bitcoin vive su séptima peor semana desde 2014.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" aria-label="Página 2: Sumario" aria-hidden="true">
+<div class="t1 tc">
+  <div class="tc-l">
+    <h1>Sumario</h1>
+    <div class="dbl"></div>
+    <nav class="toc" aria-label="Sumario">
+      <a href="#p3" data-goto="2"><span class="t">En un minuto</span><span class="s">El resumen, el Top 3 y lo que viene</span><span class="ln">/ 03</span></a>
+      <a href="#p4" data-goto="3"><span class="t">Índices</span><span class="s">Anthropic al Nasdaq 100; Cheniere y Roivant al S&amp;P 500</span><span class="ln">/ 04</span></a>
+      <a href="#p5" data-goto="4"><span class="t">Grandes tecnológicas</span><span class="s">Nvidia, Tesla-SpaceX, Anthropic y Amazon</span><span class="ln">/ 05</span></a>
+      <a href="#p6" data-goto="5"><span class="t">Datos económicos</span><span class="s">Empleo de EE. UU., BCE y euríbor</span><span class="ln">/ 06</span></a>
+      <a href="#p7" data-goto="6"><span class="t">Internacional</span><span class="s">Superávit chino, Francia y sanciones a Rusia</span><span class="ln">/ 07</span></a>
+      <a href="#p8" data-goto="7"><span class="t">Materias primas</span><span class="s">El oro de China y los bancos centrales</span><span class="ln">/ 08</span></a>
+      <a href="#p9" data-goto="8"><span class="t">España</span><span class="s">Inditex, el IBEX y el precio de la vivienda</span><span class="ln">/ 09</span></a>
+      <a href="#p10" data-goto="9"><span class="t">Bitcoin</span><span class="s">El miedo cuántico y la salida de los ETFs</span><span class="ln">/ 10</span></a>
+      <a href="#p11" data-goto="10"><span class="t">Tesoreras de bitcoin</span><span class="s">Strategy compra; Metaplanet podrá vender</span><span class="ln">/ 11</span></a>
+      <a href="#p12" data-goto="11"><span class="t">Guerras y tensiones</span><span class="s">Ormuz, el mar Rojo y Ucrania</span><span class="ln">/ 12</span></a>
+      <a href="#p13" data-goto="12"><span class="t">Más noticias</span><span class="s">El resto de la semana, en una línea</span><span class="ln">/ 13</span></a>
+      <a href="#p14" data-goto="13"><span class="t">Próximamente</span><span class="s">La agenda de los próximos siete días</span><span class="ln">/ 14</span></a>
+    </nav>
+  </div>
+  <div class="tc-r acc" aria-hidden="true">
+    <div class="tc-img"><img src="https://news-api.bloombergtax.com/v1/resize-image?url=https%3A%2F%2Fbloomberg-bna-brightspot.s3.us-east-1.amazonaws.com%2Ffa%2F39%2F0a122b684f40bdd4d8364a77c723%2Fgettyimages-2307458941.jpg&amp;width=1200&amp;height=630&amp;fit=cover&amp;removeAnimation=true&amp;crop=6000x2313%2B0%2B743" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 3: En un minuto" aria-hidden="true">
+<div class="t1 wm">
+  <h1>En un minuto</h1>
+  <div class="box acc"><p>Semana plana en el cierre, pero agitada por dentro: el S&amp;P 500 terminó el viernes 4 donde empezó, tras caer un 1,5 % ese día por el mal dato de empleo, un informe sobre los ingresos de OpenAI y el desplome de los chips. Nvidia retrasó su informe trimestral por debilidades en sus controles internos, Tesla y SpaceX rompieron sus negociaciones de fusión y EE. UU. perdió 6.000 empleos en noviembre. El oro subió un 3,7 % y China ya es el tercer país con más reservas; el bitcoin cayó cerca de un 23 % por el temor a que la IA rompa su criptografía.</p></div>
+  <div class="zz">
+    <div class="stack">
+      <h3>No te lo pierdas</h3>
+      <ol class="top3">
+        <li><b>Nvidia retrasa su 10-Q</b> y admite debilidades en sus controles; la acción cae un 13,1 % en dos sesiones. <span class="via">p. 05</span></li>
+        <li><b>EE. UU. pierde 6.000 empleos</b> en noviembre, frente a unos 90.000 esperados; el paro baja al 4,0 %. <span class="via">p. 06</span></li>
+        <li><b>El bitcoin cae un 22,6 %</b> en la semana al 6 de diciembre y toca 40.953 dólares. <span class="via">p. 10</span></li>
+      </ol>
+    </div>
+    <div class="art"><img src="https://media.nbcnewyork.com/2026/12/California-Jury-To-Decide-If-Uber-Driver-Set-Deadl-2283317111-Getty.jpg?quality=85&amp;strip=all&amp;crop=0px%2C432px%2C7622px%2C4287px&amp;resize=1200%2C675" alt="El empleo en EE. UU." referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://techcrunch.com/wp-content/uploads/2026/06/gwynne-shotwell-spacex.jpg" alt="SpaceX" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <h3>Lo que viene</h3>
+      <p>La Fed decide hoy, miércoles 9, con una subida de 25 puntos básicos casi descontada. El jueves 10 llegan el IPC de noviembre de EE. UU. y la comparecencia de Jensen Huang ante el Comité de Inteligencia de la Cámara, y el viernes 11 Nasdaq publica la revisión anual del Nasdaq 100. El BCE decide el 17.</p>
+      <p>Todas las fechas, en la contraportada.</p>
+    </div>
+  </div>
+  <div class="box acc"><p>Cada noticia está resumida con nuestras propias palabras a partir de fuentes como el BLS, Eurostat, el INE, la Seguridad Social, S&amp;P Dow Jones Indices, Nasdaq, la SEC, el World Gold Council, Reuters, AP, Bloomberg, Kitco, The Block o Al Jazeera, y cada una cita su fuente. Nada de lo publicado es una recomendación de inversión.</p></div>
+  <span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 4: Índices" aria-hidden="true">
+<div class="t1 pf">
+  <div class="nw-head"><h1 class="h-page">Índices</h1><div class="chips"><span class="chip">Bolsa</span><span class="chip">Bonos</span><span class="chip">Cambios</span></div></div>
+  <div class="chg-box">
+    <div class="stack"><span class="kick">Cambios · 3 y 4 dic</span><h3>Anthropic, al Nasdaq 100; Cheniere y Roivant, al S&amp;P 500</h3></div>
+    <div class="stack"><p>Nasdaq anunció el jueves 3 que Anthropic (ANT) entrará en el Nasdaq 100 antes de la apertura del lunes 21 de diciembre, por la regla de entrada rápida para empresas recién cotizadas; el resto de altas y bajas se conocerá tras el cierre del viernes 11. El viernes 4, S&amp;P Dow Jones Indices anunció que Cheniere Energy (LNG) y Roivant Sciences (ROIV) entrarán en el S&amp;P 500, también el lunes 21, en lugar de Alexandria Real Estate Equities (ARE) y Mosaic (MOS).</p><span class="via">Vía Nasdaq (GlobeNewswire) · S&amp;P Dow Jones Indices</span></div>
+  </div>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">Wall Street · Del 30 de noviembre al 7 de diciembre</span>
+      <h2>Wall Street acaba plana una semana de sobresaltos</h2>
+      <p>El S&amp;P 500 cerró el viernes 4 en 7.297,07 puntos, solo 0,42 por debajo de la semana anterior, después de caer un 1,5 % ese día. Pesaron el informe de empleo (p. 06), un artículo del WSJ según el cual OpenAI terminó noviembre con unos ingresos anualizados de unos 50.000 millones de dólares, casi un 20 % por debajo de su objetivo interno, y el desplome de los chips: el índice de semiconductores de Filadelfia perdió un 6,4 % y Nvidia, un 7,8 % (p. 05).</p>
+      <p>El lunes 7, el S&amp;P 500 cayó otro 1 %, hasta 7.222,54, su cierre más bajo desde el 25 de noviembre, con Nvidia y Tesla a la baja; el Nasdaq 100 perdió un 1,6 % y el MSCI World, un 0,9 %.</p>
+      <span class="via">Vía AP (La Nación) · The Next Web (WSJ) · AP (Newser) · TheStreet Pro · Bloomberg (Swissinfo)</span>
+    </div>
+    <div class="art"><img src="https://cdn.newser.com/image/1728520-12-20261204162202.jpeg" alt="Wall Street" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="qt-wrap">
+    <div class="stack">
+      <table class="qt">
+        <caption>Cierre semanal y último dato</caption>
+        <thead><tr><th>Índice</th><th>Vie 4</th><th>Semana</th><th>Último</th></tr></thead>
+        <tbody>
+          <tr><td>S&amp;P 500</td><td>7.297,07</td><td>0,0 %</td><td>7.222,54</td></tr>
+          <tr><td>Nasdaq 100</td><td>26.895,39</td><td class="up">+0,63 %</td><td class="dn">−1,6 %*</td></tr>
+          <tr><td>MSCI World</td><td>n. d.</td><td>n. d.</td><td class="dn">−0,9 %*</td></tr>
+          <tr><td>CSI 300</td><td>4.005,79</td><td class="dn">−1,41 %</td><td>4.013,84</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Frente al viernes 27. Último: lunes 7; CSI 300, martes 8; *variación del lunes 7. Sin dato semanal del MSCI World. CSI 300: cálculo propio. Fuentes: AP, Aktiencheck, Bloomberg e Investing.com.</p>
+    </div>
+    <div class="stack">
+      <table class="qt">
+        <caption>Bonos a 10 y 30 años</caption>
+        <thead><tr><th>Bono</th><th>Vie 4</th><th>Semana</th><th>Último</th></tr></thead>
+        <tbody>
+          <tr><td>EE. UU. 10 años</td><td>5,01 %</td><td class="dn">+7 pb</td><td>5,00 %</td></tr>
+          <tr><td>EE. UU. 30 años</td><td>5,37 %</td><td class="dn">+4 pb</td><td>n. d.</td></tr>
+          <tr><td>Bund 10 años</td><td>3,24 %</td><td class="up">≈−3 pb</td><td>3,21 %</td></tr>
+          <tr><td>Bund 30 años</td><td>n. d.</td><td>n. d.</td><td>3,59 %</td></tr>
+        </tbody>
+      </table>
+      <p class="note">EE. UU.: Tesoro de EE. UU.; lunes 7, Bloomberg. Bund: Dow Jones el 4 y Trading Economics el martes 8 (mínimo desde agosto); semana, cálculo propio frente al 3,27 % del 27.</p>
+    </div>
+  </div>
+  <span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 5: Grandes tecnológicas" aria-hidden="true">
+<div class="t1">
+  <div class="hl-band acc"><h1>Grandes tecnológicas</h1></div>
+  <div class="hl-body">
+    <div class="art hl-hero"><img src="https://247wallst.com/wp-content/uploads/2026/08/shutterstock_2648988839.jpg" alt="Nvidia" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="hl-lead">
+      <div class="stack"><span class="kick">Nvidia · 3-7 dic</span><h2>Nvidia retrasa su informe trimestral por fallos de control interno</h2><span class="via">Ninguna presentó resultados del 2 al 8</span></div>
+      <div class="stack">
+        <p>Tras hablar con su comité de auditoría, Nvidia dijo el jueves 3 que ya no deben tenerse en cuenta sus conclusiones sobre la eficacia de sus controles financieros del ejercicio 2026, ni el informe de PwC sobre ellos. El viernes 4 pidió más plazo para su 10-Q del trimestre cerrado el 25 de octubre: cita «debilidades materiales», entre ellas que la alta dirección no marcó el tono adecuado y que hubo relaciones no comunicadas como exige su política. Asegura que no hay errores en sus cuentas anteriores y prevé presentarlo el miércoles 9.</p>
+        <p>La acción cayó un 7,81 % el viernes, hasta 138,81 dólares, y un 5,7 % el lunes, hasta 130,87: un 13,1 % en dos sesiones. La investigación interna, abierta el 8 de noviembre, incluye ya posibles incumplimientos de los controles a la exportación en envíos vía Taiwán, sin conclusiones. Jensen Huang, restituido el 23 de noviembre, comparece el jueves 10 a puerta cerrada ante el Comité de Inteligencia de la Cámara.</p>
+        <span class="via">Vía 24/7 Wall St · Bloomberg Tax · IBTimes</span>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="stack">
+        <div class="art"><img src="https://wp.thestreetpro.com/wp-content/uploads/2026/08/8-6-26-Musk-shutterstock_2810277143.jpg" alt="Elon Musk" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Tesla · SpaceX · 7 dic</span>
+        <h3>Tesla y SpaceX rompen su negociación de fusión</h3>
+        <p>Según sendos 8-K, los comités especiales no se pusieron de acuerdo en las condiciones, entre ellas la valoración; Tesla disuelve el suyo. Tesla cayó un 10,4 %, hasta 368,12 dólares, su menor cierre desde el 20 de noviembre.</p>
+        <span class="via">Vía Tesla (SEC) · TechCrunch · TheStreet Pro</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://g.foolcdn.com/image/?url=https%3A%2F%2Fcdn.content.foolcdn.com%2Fimages%2F1umn9qeh%2Fproduction%2F73fbd05091fd99a4bb6d995f0e43a8782bf43b6f-1280x854.jpg&amp;w=1200&amp;op=resize" alt="Anthropic" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Anthropic · 7-8 dic</span>
+        <h3>Anthropic cae un 8,2 % tras pedir una pausa global</h3>
+        <p>Dario Amodei defendió en X que una pausa en la IA debería ser global y verificable, con China incluida, y no solo de EE. UU. La acción venía de siete subidas seguidas; el martes 8 recuperó un 0,97 %, hasta 116,80 dólares.</p>
+        <span class="via">Vía Motley Fool · TheStreet Pro</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://assets.aboutamazon.com/dims4/default/da91a00/2147483647/strip/true/crop/1999x1000+0+0/resize/1200x600!/quality/90/?url=https%3A%2F%2Fassets.aboutamazon.com%2F8d%2F90%2Ffd3187c44a75a880013c5aa28fbb%2Fnew-brief-amazon-news.jpg" alt="AWS re:Invent" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Amazon · re:Invent · 4 dic</span>
+        <h3>AWS lanza su modelo abierto Ergo</h3>
+        <p>En re:Invent presentó Ergo, un modelo de pesos abiertos para Bedrock, y el chip Trainium3SR, con Trainium4 para 2027. GPT-6 Cyber, de OpenAI, llega a Bedrock, que usan más de 300.000 organizaciones.</p>
+        <span class="via">Vía Amazon · YourStory</span>
+      </div>
+    </div>
+  </div>
+  <span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 6: Datos económicos" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l">
+    <h1>Datos económicos</h1>
+    <span class="kick">EE. UU. · Empleo · 4 dic</span>
+    <h2>EE. UU. pierde 6.000 empleos en noviembre</h2>
+    <p>Las nóminas no agrícolas bajaron en 6.000 puestos, frente a unos 90.000 nuevos que esperaba el consenso de LSEG: el sector privado creó 6.000 y el público perdió 12.000. Octubre se revisó de 165.000 a 144.000 y septiembre, de 60.000 a 3.000. El paro bajó al 4,0 % porque la población activa se redujo en 178.000 personas, y el salario por hora subió un 3,0 % interanual, la menor subida en casi seis años.</p>
+    <p>El S&amp;P 500 cayó un 1 % por la mañana y el Nasdaq, un 2,2 %. Aun así, CME FedWatch daba un 96,9 % de probabilidad a que la Fed suba hoy 25 puntos básicos, hasta el 4,00-4,25 %; el dato redujo las apuestas de nuevas subidas en 2027.</p>
+    <span class="via">Vía BLS (Fox Business · NBC · StockAnalysis)</span>
+    <div class="art"><img src="https://api.stockanalysis.com/api/assets/photo/social/0ccd2cf0-f51f-4379-95ee-9c4409e3adf9.jpg" alt="Informe de empleo de EE. UU." referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="sp-r">
+    <h2>Los datos de la semana</h2>
+    <table class="qt sm">
+      <thead><tr><th>Dato</th><th>Public.</th><th>Anterior</th><th>Previsto</th></tr></thead>
+      <tbody>
+        <tr><td>Nóminas EE. UU. (nov)</td><td>−6.000</td><td>144.000</td><td>90.000</td></tr>
+        <tr><td>Paro EE. UU. (nov)</td><td>4,0 %</td><td>4,1 %</td><td>4,1 %</td></tr>
+        <tr><td>Salario/hora EE. UU., mes</td><td>0,2 %</td><td>n. d.</td><td>0,3 %</td></tr>
+        <tr><td>ADP EE. UU. (nov)</td><td>76.000</td><td>67.000</td><td>80.000</td></tr>
+        <tr><td>ISM servicios EE. UU. (nov)</td><td>55,8</td><td>54,5</td><td>54,5</td></tr>
+        <tr><td>PIB eurozona 3T, trimestral</td><td>0,4 %</td><td>0,7 %</td><td>n. d.</td></tr>
+        <tr><td>Paro registrado España (nov)</td><td>2,418 M</td><td>2,423 M</td><td>n. d.</td></tr>
+        <tr><td>Afiliados España (nov)</td><td>22,61 M</td><td>22,62 M</td><td>n. d.</td></tr>
+        <tr><td>Prod. industrial España (oct)</td><td>−2,5 %</td><td>2,5 %</td><td>n. d.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Nóminas y ADP: anterior revisado; previsión de LSEG. Paro: 2.418.399 (−4.234). Afiliados: media de 22.613.129 (−11.036; +787.895 en un año). Producción industrial interanual sin corregir; corregida, +0,2 %. Fuentes: BLS, investingLive, Eurostat (Eunews), Ministerio de Inclusión, Seguridad Social e INE (Demócrata). La Fed estaba en periodo de silencio.</p>
+    <hr>
+    <div class="item"><span class="n">01</span><h3>El BCE prepara otra subida para el 17</h3><p>Con la facilidad de depósito en el 2,50 % y la inflación de la eurozona en el 3,7 %, Joachim Nagel (Bundesbank) dijo el 5 que una subida es necesaria, y Emmanuel Moulin (Banco de Francia), que «probablemente» lo será, a un ritmo medido. Hernández de Cos, candidato a suceder a Lagarde, respaldó ese ritmo el 7.</p><span class="via">Vía Le Private Banker · Wisevoter · Bloomberg</span></div>
+    <hr>
+    <div class="item"><span class="n">02</span><h3>El euríbor baja al 3,315 %</h3><p>El euríbor a 12 meses cerró el lunes 7 en el 3,315 %, frente al 3,359 % del viernes 4. La media provisional de diciembre es del 3,332 %, por encima del 3,314 % de noviembre y del 2,267 % de hace un año.</p><span class="via">Vía Euríbor.com.es</span></div>
+  </div>
+  <span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 7: Internacional" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Internacional</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://media.investmentexecutive.com/wp-content/uploads/2023/06/International-Trade-2.jpg" alt="Comercio internacional" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">China · Comercio · 7-8 dic</span>
+      <h2>China camina hacia un superávit comercial récord</h2>
+      <p>Las exportaciones chinas crecieron un 30,2 % interanual en noviembre, tras el 35,2 % de octubre, y las importaciones, un 41,8 %, su mayor alza en más de cinco años. El superávit del mes fue de 117.500 millones de dólares y el de enero a noviembre, de unos 1,16 billones, cerca del récord de 2025, de unos 1,2 billones. Las ventas a EE. UU. subieron un 40,2 % y a la UE, un 24,6 %, con los semiconductores y los coches eléctricos como motores.</p>
+      <p>La UE limita las importaciones de híbridos chinos a 350.000 al año y estudia más medidas. La tregua comercial entre EE. UU. y China vence en enero, y se espera que Trump y Xi hablen de comercio en el G20 de Miami. Barclays calcula un superávit de unos 1,25 billones en 2026.</p>
+      <span class="via">Vía AP (Investment Executive)</span>
+    </div>
+  </div>
+  <div class="ex-box acc nart two">
+    <div class="stack">
+      <span class="kick">Francia · Presupuestos · 2-8 dic</span>
+      <h3>Lecornu recurre al 49.3 para aprobar los presupuestos</h3>
+      <p>El Consejo de Ministros autorizó el día 2 el uso del artículo 49.3, que aprueba textos sin votación pero expone al Gobierno a una moción de censura. Lecornu quiere los presupuestos antes de Navidad, con un déficit del 5 % en 2027 y unos 43.000 millones de ahorro. Según LCP, el primer 49.3 llegaba el martes 8 con las cuentas de la Seguridad Social; LFI anunció una moción que se debatiría el viernes 11, y el RN podría abstenerse.</p>
+      <span class="via">Vía AFP (DH) · LCP</span>
+    </div>
+    <div class="stack">
+      <span class="kick">UE-Rusia · Sanciones · 4-7 dic</span>
+      <h3>Europa plantea levantar sanciones a Rusia por fases</h3>
+      <p>Según Politico, los europeos han pactado un marco de negociación con grupos sobre territorio, alto el fuego, garantías y seguridad europea. Las sanciones se retirarían poco a poco si Rusia cumple, con un mecanismo para reimponerlas de inmediato si incumple. EE. UU. ya ha relajado algunas restricciones a la energía rusa; Moscú no ha aceptado el formato.</p>
+      <span class="via">Vía Kyiv Independent (Politico)</span>
+    </div>
+  </div>
+  <span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 8: Materias primas" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Materias primas</h1><div class="chips"><span class="chip">Oro</span><span class="chip">Plata</span><span class="chip">Petróleo</span></div></div>
+  <div class="tiles">
+    <div class="tile"><span class="k">Oro</span><b>3.794,59 $</b><span class="c up">+3,7 %</span><i>Contado; 3.762 $ el lunes 7</i></div>
+    <div class="tile"><span class="k">Plata</span><b>46,36 $</b><span class="c up">+5,7 %</span><i>Contado; 44,89 $ el lunes 7</i></div>
+    <div class="tile"><span class="k">Brent</span><b>91,63 $</b><span class="c up">+0,9 %</span><i>Futuro de febrero; 89,67 $ el martes 8</i></div>
+    <div class="tile"><span class="k">WTI</span><b>83,15 $</b><span class="c up">+0,1 %</span><i>Futuro de enero; 81,46 $ el martes 8</i></div>
+  </div>
+  <p class="note">Cierres del viernes 4 y variación semanal: oro según MetalCharts y Reuters; plata según MetalCharts y LPL Research; Brent y WTI según The Nation (EIA). Lunes 7: Reuters (Khaleej Times). Martes 8, en plena sesión: Finimize. El oro sigue cerca de un 33 % por debajo de su récord de enero, según Reuters.</p>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Bancos centrales · PBoC · 7 dic</span>
+      <h2 class="tag">China ya es el tercer país con más oro</h2>
+      <p>El Banco Popular de China compró oro por vigésimo quinto mes seguido: 640.000 onzas (19,9 toneladas) en noviembre, hasta 2.455,3 toneladas, valoradas en 288.400 millones de dólares. Según los cálculos de Reuters con datos del World Gold Council, supera ya a Italia (2.451,8 t) y Francia (2.437,0 t) y solo tiene por delante a EE. UU., Alemania y el FMI.</p>
+      <p>Aun así, el oro es solo un 8 % de sus 3,7 billones de dólares de reservas, frente al 77-81 % de EE. UU., Alemania o Italia. China compra de forma activa desde 2022, cuando se congelaron unos 300.000 millones de reservas rusas. Para Nicky Shiels, de MKS PAMP, es «un hito importante».</p>
+      <span class="via">Vía Reuters (Kitco)</span>
+    </div>
+    <div class="stack">
+      <div class="art art-main"><img src="https://images.kitco.com/img/extract_0_0_1280_719,width_1200,enlarge,format_jpeg/icms/a1b24c45-3549-4749-8ff8-49b0b966f967.webp" alt="Lingotes de oro" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    </div>
+  </div>
+  <div class="rows3">
+    <div class="stack">
+      <div class="art"><img src="https://images.kitco.com/img/extract_0_0_1672_941,width_1200,enlarge,format_jpeg/icms/c84454d1-3614-44b5-801d-1878b3b80f9e.png" alt="Compras de oro de los bancos centrales" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">WGC · 3 dic</span>
+      <h3 class="h-sec">Los bancos centrales suman 40 t en octubre</h3>
+      <p>Compraron sobre todo China (26 t) y Polonia (17 t; 140 en el año), seguidas de Uzbekistán (7 t); vendieron Rusia (9 t), Kazajistán (6 t) y Turquía (2 t).</p>
+      <span class="via">Vía Kitco (WGC)</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://media.assettype.com/bairdmaritime%2F2026-03-02%2Fwfj3njrw%2Fimg1854.jpg?w=1200&amp;ar=40%3A21&amp;auto=format%2Ccompress&amp;ogImage=true&amp;mode=crop&amp;enlarge=true&amp;overlay=false&amp;overlay_position=bottom&amp;overlay_width=100" alt="Petrolero" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Aramco · 5 dic</span>
+      <h3 class="h-sec">Aramco abarata su crudo para Asia</h3>
+      <p>Fija el Arab Light de enero 8 $ por debajo de la media Omán/Dubái, su mayor descuento desde al menos 2003, para atraer compradores pese a los riesgos en Ormuz.</p>
+      <span class="via">Vía Reuters (Baird Maritime)</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://www.energyconnects.com/media/dx2ftur5/bloombergmedia_tpcw6ut9njlu00_02-12-2026_05-06-10_639317664000000000.jpg?width=1200&amp;height=628&amp;v=1dd821ad865e560" alt="Petróleo" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Petróleo · 4 dic</span>
+      <h3 class="h-sec">Ormuz, al 53 % de su tráfico de crudo</h3>
+      <p>Los flujos por el estrecho siguen en el 53 % del nivel previo a la guerra, pero las reservas de EE. UU. subieron 3,3 millones de barriles y la AIE prevé excedente.</p>
+      <span class="via">Vía Dow Jones (Morningstar) · The Nation</span>
+    </div>
+  </div>
+  <span class="pnum l">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 9: España" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">España</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">Empresas · Inditex · 2 dic</span>
+      <h2>Inditex gana más de 2.000 millones en un trimestre por primera vez</h2>
+      <p>De febrero a octubre, Inditex vendió 30.525 millones de euros, un 8,4 % más (un 9,3 % a tipo de cambio constante), y ganó 4.982 millones, un 7,8 % más, con un margen bruto del 59,9 %. En el tercer trimestre, de agosto a octubre, el beneficio fue de 2.002 millones (+9,3 %) sobre unas ventas de 10.769 millones (+9,7 %), su récord para ese periodo.</p>
+      <h3>El arranque del cuarto trimestre</h3>
+      <p>Entre el 1 y el 28 de noviembre, las ventas crecieron un 8 % a tipo de cambio constante, y la empresa prevé un margen bruto estable en el ejercicio. Citi vio las cifras en línea o algo mejor de lo esperado; Renta 4 apuntó que el inicio del trimestre queda medio punto por debajo de su estimación. La acción subió un 1,8 %.</p>
+      <span class="via">Vía El Debate · Merca2</span>
+    </div>
+    <div class="art"><img src="https://www.eldebate.com/files/article_social/files/fp/uploads/2026/07/07/6a4d0de99a63c.r_d.971-440-0.jpeg" alt="Inditex" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-cols two">
+    <div class="stack">
+      <div class="art"><img src="https://www.democrata.es/uploads/s1/36/46/12/7/fotonoticia-20261203091612-1920_23_1200x630.jpeg" alt="Bolsa de Madrid" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Bolsa · IBEX 35 · 4-7 dic</span>
+      <h3>El IBEX suma su segunda semana al alza</h3>
+      <p>Cerró el viernes 4 en 19.466,3 puntos, un 0,41 % más en la semana pese a caer un 0,63 % ese día con la banca (Santander −1,86 %, BBVA −1,76 %) y ACS (−2,96 %) a la baja. El lunes 7 subió un 0,16 %, hasta 19.498, con Puig, Endesa y Cellnex al frente.</p>
+      <span class="via">Vía Demócrata · Merca2</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://brainsre.news/wp-content/uploads/2026/06/edificio-pisos-1.jpg" alt="Edificio de viviendas" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Vivienda · INE · 4 dic</span>
+      <h3>La vivienda modera su subida al 11,9 %</h3>
+      <p>El índice de precios de vivienda del INE subió un 11,9 % interanual en el tercer trimestre, tras el 12,2 % del segundo, la menor alza en casi dos años. La nueva se encareció un 10,4 % y la de segunda mano, un 12,1 %; Madrid, un 11,7 %.</p>
+      <span class="via">Vía Brainsre.news (INE)</span>
+    </div>
+  </div>
+  <span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 10: Bitcoin" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l">
+    <h1>Bitcoin</h1>
+    <div class="price acc"><b>47.660 $</b> el lunes 7 de diciembre · <b>−18 %</b> en siete días. Vía Cointelegraph</div>
+    <span class="kick">Mercado · Seguridad · 3-7 dic</span>
+    <h2>El temor a la IA y la computación cuántica hunde el bitcoin</h2>
+    <p>Cayó un 22,6 % en la semana al domingo 6, la séptima peor desde 2014, y el fin de semana tocó 40.952,89 dólares, su mínimo desde enero de 2024. Las fuentes sitúan el inicio de la venta en el jueves 3: la NSA pidió a los sistemas de seguridad nacional adoptar criptografía resistente a la computación cuántica, Apple, Microsoft, OpenAI y Anthropic respaldaron el llamamiento, y Anthropic reveló que sus modelos habían encontrado debilidades teóricas en las matemáticas de algunas de esas defensas. Standard Chartered rebajó su previsión de fin de año de 100.000 a 60.000 dólares.</p>
+    <p>Ese día se liquidaron unos 1.000 millones en posiciones apalancadas y el valor del mercado cripto bajó de 2 billones. El lunes 7 rebotó cerca de un 4 % después de que Anthropic y OpenAI dijeran que sus hallazgos no suponen una amenaza inmediata; Tagus Capital recordó que aún no existen ordenadores cuánticos capaces de romper el cifrado del bitcoin.</p>
+    <span class="via">Vía Bloomberg (FA Mag) · Reuters (Khaleej Times) · Cryptoticker · Cointelegraph</span>
+    <div class="art"><img src="https://imgengine.khaleejtimes.com/khaleejtimes/import/images/eU-YvQrVWnmVEyKOPTDwqnc4JZw.jpg?width=1200&amp;height=630&amp;q=60&amp;format=auto&amp;ogImage=true&amp;mode=crop&amp;rect=18,0,765,510" alt="Bitcoin" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="sp-r">
+    <h2>La semana del bitcoin</h2>
+    <div class="item"><span class="n">01</span><h3>Los ETFs viven su segunda peor semana</h3><p>Los ETFs de bitcoin al contado de EE. UU. perdieron 1.800 millones de dólares en la semana, solo superados por los 2.600 millones de finales de febrero de 2025. El IBIT de BlackRock sufrió su mayor salida semanal, con 1.540 millones, y los ETFs de ether encadenaron diez semanas de salidas.</p><span class="via">Vía The Block (SoSoValue)</span></div>
+    <hr>
+    <div class="art"><img src="https://pasqualepillitteri.it/uploads/img/news/bitcoin-firme-post-quantistiche-gennaio-cover.webp" alt="Firmas poscuánticas en Bitcoin" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="item"><span class="n">02</span><h3>Bitcoin prioriza las firmas poscuánticas</h3><p>Nueve desarrolladores, entre ellos Pieter Wuille y Matt Corallo, se comprometieron el día 3, a título personal, a preparar antes de finales de enero propuestas para un esquema de firma poscuántico, su encaje en Bitcoin Script y un nuevo tipo de salida. No conocen ataques concretos y no hay fecha de activación: dependerá de que los usuarios lo adopten.</p><span class="via">Vía Bitcoin Magazine · Delving Bitcoin</span></div>
+    <hr>
+    <div class="item"><span class="n">03</span><h3>Sin novedades regulatorias</h3><p>Del 2 al 8 de diciembre no hubo nuevas decisiones de la CNMV, la ESMA ni la UE sobre MiCA, y la ley de la reserva de bitcoin de EE. UU. sigue pendiente del pleno de la Cámara.</p><span class="via">Vía CoinDesk · Troutman Pepper</span></div>
+  </div>
+  <span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 11: Tesoreras de bitcoin" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Tesoreras de bitcoin</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/GettyImages-1239809395-scaled-e1796646210210.jpg" alt="Michael Saylor, de Strategy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Strategy (MSTR) · 8-K del 7 dic</span>
+      <h2>Strategy compra 500 BTC con 24.400 millones en pérdidas latentes</h2>
+      <p>Entre el 30 de noviembre y el 6 de diciembre compró 500 bitcoins por unos 24,1 millones de dólares, a 48.270 dólares de media. Su cartera llega a 853.000 BTC, más del 4 % de los 21 millones que existirán, con un coste de unos 64.300 millones y un precio medio de unos 75.409 dólares, lo que supone unos 24.400 millones de pérdidas latentes.</p>
+      <p>Vendió en el mercado 4.371.371 acciones MSTR por unos 319,7 millones y le quedan unos 17.570 millones disponibles en ese programa. Con ese dinero recompró 3.033.157 preferentes STRC por 292,7 millones y pagó 17,2 millones de dividendos de preferentes con su reserva en dólares, que queda en 3.700 millones, con 813,5 millones de caja. La acción cerró el viernes en 64,40 dólares, un 9,2 % menos en la semana.</p>
+      <span class="via">Vía Strategy (SEC) · The Block</span>
+    </div>
+  </div>
+  <div class="ex-box acc nart two">
+    <div class="stack">
+      <span class="kick">Metaplanet · 4 dic</span>
+      <h3>Metaplanet se abre a vender parte de sus bitcoins</h3>
+      <p>Cambió su política para permitir ventas escalonadas de hasta un 15 % de su cartera, unos 6.600 BTC, sin haber decidido ninguna. Podría usar el dinero para recomprar acciones si cotiza por debajo del valor de sus bitcoins (mNAV inferior a 1), amortizar sus acciones de clase B o comprar preferentes de otras tesoreras. Retira el objetivo de 100.000 BTC a finales de 2026 y mantiene el de 210.000 sin fecha. Tiene unos 43.859 BTC atribuibles y su acción cayó un 12,5 % ese día, hasta 140 yenes.</p>
+      <span class="via">Vía The Block · The Cryptonomist</span>
+    </div>
+    <div class="stack">
+      <span class="kick">MARA Holdings · 2-8 dic</span>
+      <h3>MARA, sin anuncios en la semana</h3>
+      <p>No comunicó compras ni ventas de bitcoin ni otras novedades oficiales en el periodo. Su último dato publicado es de 34.012 BTC a 30 de septiembre; después vendió 13.597 BTC y devolvió 750 millones de dólares en préstamos.</p>
+      <span class="via">Vía TIKR (MARA)</span>
+    </div>
+  </div>
+  <span class="pnum r">11</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 12: Guerras y tensiones" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">Guerras y tensiones</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">EE. UU.-Irán · Ormuz · 4-7 dic</span>
+      <h2>Seis petroleros atacados en cuatro días cerca de Ormuz</h2>
+      <p>Del 4 al 6 de diciembre, cinco buques fueron atacados frente a los Emiratos, en Fujairah, Dibba y Khor Fakkan; el VLCC indio Desh Viraat se incendió, sin víctimas entre sus 33 tripulantes. El lunes 7, la agencia británica UKMTO informó de un petrolero alcanzado por un proyectil en el estrecho, también sin heridos. El Mando Central de EE. UU. inutilizó el día 6 un gasero que intentaba romper el bloqueo de los puertos iraníes y destruyó otro barco iraní no tripulado para colocar minas.</p>
+      <p>El centro de información marítima JMIC elevó la amenaza en el golfo de Omán a «sustancial» y la mantiene en «severa» en Ormuz. La OMI cuenta al menos 150 incidentes contra mercantes en nueve meses de guerra.</p>
+      <span class="via">Vía gCaptain · Seatrade Maritime · Al Jazeera</span>
+    </div>
+    <div class="art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/AP26324612362330-1796111807.jpg?resize=1920%2C1440" alt="El estrecho de Ormuz" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b13e91d-1796466974.jpg?resize=1920%2C1440" alt="Ataque ruso sobre Kiev" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Ucrania-Rusia · Energía · 5-7 dic</span>
+      <h3>Misiles sobre Kiev y drones sobre una refinería de los Urales</h3>
+      <p>En la noche del 5, Rusia lanzó 25 misiles de crucero, todos derribados según Zelenski, 123 drones y misiles balísticos que alcanzaron Kiev y Kániv: al menos 12 muertos. Moscú dice haber atacado infraestructura energética en Odesa, Járkov, Volinia y Sumi. El 7, un dron ucraniano cayó junto a la refinería de Tiumén, a unos 2.000 km de la frontera.</p>
+      <span class="via">Vía Al Jazeera · Meduza</span>
+    </div>
+  </div>
+  <div class="pf-cols two">
+    <div class="stack">
+      <span class="kick">Yemen-Arabia Saudí · 3-5 dic</span>
+      <h3>Los hutíes atacan un puerto saudí del mar Rojo</h3>
+      <p>Un misil alcanzó un muelle flotante en las islas Farasan, en Jizán, con daños limitados, y se interceptaron drones hacia Riad. La coalición saudí anunció una «respuesta militar contundente».</p>
+      <span class="via">Vía Al Jazeera</span>
+    </div>
+    <div class="stack">
+      <span class="kick">Ucrania · Diplomacia · 7 dic</span>
+      <h3>El Kremlin no confirma más negociaciones este año</h3>
+      <p>Peskov dijo que Moscú «no ha acordado oficialmente nada» sobre una nueva ronda a tres antes de Año Nuevo. La última, en Abu Dabi en noviembre, acabó sin alto el fuego.</p>
+      <span class="via">Vía Latin Times (TASS)</span>
+    </div>
+  </div>
+  <span class="pnum l">12</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 13: Más noticias" aria-hidden="true">
+<div class="t1 mn">
+  <div class="mn-head"><h1 class="h-page">Más noticias</h1><p>El resto de la semana, en una línea.</p></div>
+  <div class="dbl"></div>
+  <div class="mn-list">
+      <div class="mn-row"><span class="kick">Tecnológicas</span><div><b>TSMC empieza su quinta fábrica en Arizona</b><span>Puso la primera piedra el viernes 4 en Phoenix; el campus, de 2.000 acres, fabricará chips de 4, 3 y 2 nanómetros y el futuro A14.</span><i>Vía TSMC</i></div></div>
+      <div class="mn-row"><span class="kick">Tecnológicas</span><div><b>Microsoft cae un 3,66 %</b><span>Cerró el viernes 4 en 450 dólares; tras la caída de Nvidia, ambas quedaron casi empatadas en valor, en torno a 3,3 billones.</span><i>Vía 24/7 Wall St</i></div></div>
+      <div class="mn-row"><span class="kick">Tecnológicas</span><div><b>Un consorcio para los agentes de IA</b><span>Nvidia, Microsoft y OpenAI forman un grupo para el intercambio de datos entre agentes de IA; Meta lleva a la UE su asistente Muse.</span><i>Vía Bloomberg (Swissinfo)</i></div></div>
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>Se apaga el impulso de la bolsa china</b><span>El CSI 300 perdió un 1,33 % el viernes 4 tras el rally impulsado por las compras del «equipo nacional»; Central Huijin metió unos 479.000 millones de yuanes en ETFs en un mes, según Reuters.</span><i>Vía Reuters (Business Recorder)</i></div></div>
+      <div class="mn-row"><span class="kick">Internacional</span><div><b>El calendario de los aranceles de la Sección 301</b><span>Las alegaciones a los aranceles por exceso de capacidad se admiten hasta el 5 de enero y las audiencias empiezan el 25; se cerrarían a principios de 2027.</span><i>Vía Covington</i></div></div>
+      <div class="mn-row"><span class="kick">España</span><div><b>Feijóo quiere cerrar el pacto con Vox antes del 23</b><span>Ve prioritario un Gobierno de coalición y quiere el acuerdo programático antes de que se constituyan las Cortes; ve difícil la investidura antes de Reyes.</span><i>Vía Diari de Tarragona</i></div></div>
+      <div class="mn-row"><span class="kick">España</span><div><b>Grifols busca consejero delegado</b><span>Ha empezado a buscar sustituto para Nacho Abia, cuyo contrato termina en marzo de 2027; no hay candidatos.</span><i>Vía Ara</i></div></div>
+      <div class="mn-row"><span class="kick">Materias primas</span><div><b>El platino y el paladio también caen</b><span>El lunes 7, el platino bajó un 1,2 %, hasta 1.361,28 dólares, y el paladio un 1,4 %, hasta 952,11, a la espera de la Fed.</span><i>Vía Reuters (Khaleej Times)</i></div></div>
+      <div class="mn-row"><span class="kick">Guerras</span><div><b>EE. UU. derriba por error su propio F-16</b><span>El caza perdido cerca de Ormuz cayó por un error de identificación de otro avión estadounidense; el piloto fue rescatado.</span><i>Vía gCaptain (CENTCOM)</i></div></div>
+  </div>
+  <span class="pnum r">13</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 14: Próximamente" aria-hidden="true">
+<div class="t1 bk">
+  <div class="bk-top">
+    <div class="bk-block acc">
+      <h1>Próximamente</h1>
+      <div class="cal">
+        <div><span>Mié 9 dic · 20:00</span><p><b>Decisión de tipos de la Fed; rueda de prensa de Kevin Warsh a las 20:30</b><i>Reserva Federal, Washington · Datos económicos</i></p></div>
+        <div><span>Mié 9 dic</span><p><b>Fecha prevista por Nvidia para presentar su 10-Q del tercer trimestre</b><i>SEC · Tecnológicas</i></p></div>
+        <div><span>Jue 10 dic · 14:30</span><p><b>IPC de noviembre en EE. UU.</b><i>Bureau of Labor Statistics · Datos económicos</i></p></div>
+        <div><span>Jue 10 dic</span><p><b>Jensen Huang comparece a puerta cerrada ante el Comité de Inteligencia de la Cámara</b><i>Cámara de Representantes, Washington · Tecnológicas</i></p></div>
+        <div><span>Vie 11 dic · 22:00</span><p><b>Nasdaq publica la revisión anual del Nasdaq 100: altas y bajas</b><i>Nasdaq · Índices</i></p></div>
+        <div><span>Más adelante</span><p><b>El BCE se reúne el 16 y decide el 17; el lunes 21 entran Anthropic en el Nasdaq 100 y Cheniere y Roivant en el S&amp;P 500</b><i>Fuera de la semana · Para apuntar</i></p></div>
+      </div>
+      <p class="bk-note">Horas peninsulares de España. Del 10 al 16 de diciembre no hay resultados de las siete magníficas ni de TSMC, reuniones de la OPEP+ ni citas programadas de Strategy, Metaplanet o MARA. TSMC suele publicar sus ventas mensuales hacia el día 10 y el INE, el IPC final de noviembre a mediados de mes, pero no hemos podido confirmar las fechas. Fuentes de las fechas: BLS, Reserva Federal, BCE, Nasdaq, S&amp;P Dow Jones Indices, Morningstar, Bloomberg Tax e IBTimes. Cada noticia de Economía y Finanzas es un resumen escrito para esta edición, con sus fuentes citadas, y no constituye una recomendación de inversión; las imágenes pertenecen a los medios enlazados.</p>
+    </div>
+    <div class="bk-strip"></div>
+  </div>
+    <div class="art bk-art" role="img" aria-label="Ilustración: un cine al atardecer con un rótulo que dice Nos vemos el miércoles">
+    <svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#E7EFDB"/><rect y="150" width="800" height="120" fill="#CCDDB3"/><rect y="270" width="800" height="210" fill="#557A2B"/>
+      <circle cx="640" cy="230" r="70" fill="#FBFDF7"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#2E4419"/>
+      <rect x="250" y="150" width="300" height="330" fill="#B4862A" stroke="#1A260E" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#1A260E"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FBFDF7" stroke="#1A260E" stroke-width="6"/>
+      <g fill="#557A2B"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="20" fill="#1A260E">NOS VEMOS EL MIÉRCOLES</text>
+      <g fill="#1A260E"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#557A2B" stroke="#1A260E" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#1A260E"/>
+    </svg>
+  </div>
+</div>
+</section>
+
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="Todas las páginas" title="Todas las páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Reproducción automática" aria-pressed="false" title="Reproducción automática"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="Primera página" title="Primera página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Página actual: escribe un número y pulsa Intro"><span id="total">/ 14</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Última página" title="Última página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Cambiar a página única" title="Página única / doble"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">Todas las páginas</h2><button type="button" class="close" id="thumbsClose">Cerrar</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Portada', 'Sumario', 'En un minuto', 'Índices', 'Grandes tecnológicas', 'Datos económicos', 'Internacional', 'Materias primas', 'España', 'Bitcoin', 'Tesoreras de bitcoin', 'Guerras y tensiones', 'Más noticias', 'Próximamente'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('aldia-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Cambiar a página única' : 'Cambiar a página doble');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('aldia-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Página ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
