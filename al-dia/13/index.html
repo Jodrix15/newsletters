@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Al Día #13 · 10 de diciembre de 2026</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!-- Al Día #13. Maquetación basada en la plantilla de revista: páginas de 800x1130 px, visor con página doble/única, zoom, miniaturas y botón PDF. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #0C1710;
+  --desk-raised: #16291F;
+  --desk-line: #2A4A38;
+  --paper: #EBF5EF;
+  --ink: #12201A;
+  --accent: #A9D6BB;
+  --muted: #93BCA4;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(36, 19, 27, 0.28), rgba(36, 19, 27, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(36, 19, 27, 0.28), rgba(36, 19, 27, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(23, 12, 18, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Al Día: páginas blancas, un acento frío (berenjena profundo), Playfair Display para titulares y Figtree para el texto */
+.t1 {
+  --acc: #1E5B3C; --tint: #DDEDE3; --tint2: #B7D6C3; --paper: #FAFDFB; --ink: #12201A; --soft: #384C42; --mute: #587266; --on: #F0F8F3; --on-soft: #C8E3D3; --gold: #5FA37C;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #B7D6C3 0deg 9deg, #EBF5EF 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #2F7A52; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #153D28; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(251, 241, 246, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(251, 241, 246, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* Al Día: imágenes de noticias y páginas añadidas */
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.t1 .h-sec { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.t1.nw .rows { gap: 22px 30px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1.nw .rows p { font-size: 13.5px; line-height: 1.5; }
+.rows3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 2px solid var(--tint2); padding-top: 20px; }
+.rows3 .art { height: 120px; }
+.rows3 p { font-size: 13px; line-height: 1.5; }
+.t1.cu { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 20px; }
+.cu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
+.cu-grid .art { height: 150px; }
+.cu-grid h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.cu-grid p { font-size: 13.5px; line-height: 1.5; }
+.cu-n { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; margin-right: 6px; color: var(--acc); }
+.t1.pf .pf-row .art { height: 168px; }
+.t1.bk .bk-top { height: 890px; }
+.t1.bk .bk-block { gap: 18px; padding-top: 50px; }
+.t1.bk .cal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; border-bottom: 1px solid rgba(251, 241, 246, 0.32); }
+.t1.bk .cal div { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 9px 0; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .cal p { margin: 0; }
+.t1.bk .cal span { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-soft); }
+.t1.bk .cal b { font-size: 14.5px; line-height: 1.35; }
+.t1.nw { gap: 18px; }
+.t1.nw .rows .art-main { height: 180px; }
+.rows3 { padding-top: 16px; }
+.rows3 .art { height: 104px; }
+.t1 .hl-hero { flex: none; height: 180px; }
+.t1 .hl-lead, .t1 .hl-body .cols3 { flex: none; }
+.t1 .hl-lead { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.t1 .hl-lead p { font-size: 13.5px; line-height: 1.5; }
+.t1 .hl-body .cols3 .art { height: 112px; }
+.t1 .hl-body .cols3 p { font-size: 13px; }
+.t1.pf { gap: 20px; }
+.t1 .pf-box { grid-template-columns: minmax(0, 1fr) 230px; padding: 24px; }
+.t1 .pf-box p { font-size: 13.5px; line-height: 1.5; }
+.t1 .pf-box .art { min-height: 0; }
+.pf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pf-cols .art { height: 112px; }
+.pf-cols h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.pf-cols p { font-size: 13px; line-height: 1.5; }
+.t1.ex { gap: 20px; }
+.t1 .ex-top .art { height: 300px; }
+.t1 .ex-top p { font-size: 13.5px; line-height: 1.5; }
+.t1 .ex-box { padding: 24px; }
+.t1 .ex-box .art { height: 100px; }
+.t1 .ex-box p { font-size: 13px; }
+.t1 .sp-r .art { height: 150px; flex: none; }
+.t1 .sp-l .art { height: 230px; flex: none; }
+.t1 .sp-l p, .t1 .sp-r .item p { font-size: 13.5px; line-height: 1.5; }
+.t1.mn { gap: 14px; padding-top: 50px; }
+.t1 .mn-row { padding: 9px 0; grid-template-columns: 104px minmax(0, 1fr); }
+.t1 .mn-row b { font-size: 17.5px; }
+.t1 .mn-row div > span { font-size: 13.5px; line-height: 1.42; }
+.t1.nw { gap: 16px; padding-top: 46px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1 .rows3 .art { height: 78px; }
+.t1 .rows3 .h-sec, .t1.nw .h-sec { font-size: 19px; }
+.t1 .cu-grid { gap: 22px 24px; }
+.t1 .cu-grid .art { height: 124px; }
+.t1 .mn-row { padding: 7px 0; }
+.t1 .mn-row > div { gap: 3px; }
+.t1 .mn-row b { font-size: 17px; }
+.t1 .hl-hero { height: 150px; }
+.t1.bk .bk-block { gap: 14px; padding-top: 46px; }
+.t1.bk .cal div { padding: 7px 0; }
+.t1.mn .mn-row div > span { line-height: 1.38; }
+.cu-grid .cu-ill > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div><b>Al Día</b> <span>Número 13 · 10 dic 2026</span></div>
+  <span id="label">Portada</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+
+<section class="page" aria-label="Página 1: Portada" aria-hidden="true">
+<div class="t1 cv">
+  <div class="cv-top"><span>Número 13 · Martes y jueves</span><span>10 de diciembre de 2026</span></div>
+  <div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Al Día</div><div class="dbl"></div></div>
+  <div class="art cv-art"><img src="https://assets.realmadrid.com/is/image/realmadrid/ND-CHAMPIONS-J06-ARSENAL-RM-ALEGRIA-MBAPPE_AV20544?wid=1200&amp;hei=675" alt="Mbappé celebra un gol ante el Arsenal" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  <div class="cv-foot">
+    <div class="cv-box acc"><b>38</b>historias: moda, tendencias, deporte, comunicación, actualidad y curiosidades</div>
+    <div class="cv-head">
+      <h2>El Madrid asalta Londres y el Barça tumba al City</h2>
+      <p>Doble noche grande de Champions. Además: la Reserva Federal vuelve a subir los tipos, Israel vota hoy el gobierno de Eisenkot, el «vestido de la venganza» de Diana bate un récord y ChatGPT y Gemini mandan en el iPhone.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" aria-label="Página 2: Sumario" aria-hidden="true">
+<div class="t1 tc">
+  <div class="tc-l">
+    <h1>Sumario</h1>
+    <div class="dbl"></div>
+    <nav class="toc" aria-label="Sumario">
+      <a href="#p3" data-goto="2"><span class="t">En un minuto</span><span class="s">El resumen, el Top 3 y lo que viene</span><span class="ln">/ 03</span></a>
+      <a href="#p4" data-goto="3"><span class="t">Moda</span><span class="s">El vestido de Diana, Lululemon, Virgil Abloh</span><span class="ln">/ 04</span></a>
+      <a href="#p5" data-goto="4"><span class="t">Tendencias</span><span class="s">La IA en el iPhone, Google 2026, adiós a Vevo</span><span class="ln">/ 05</span></a>
+      <a href="#p6" data-goto="5"><span class="t">Deporte</span><span class="s">La noche de Champions de los españoles</span><span class="ln">/ 06</span></a>
+      <a href="#p7" data-goto="6"><span class="t">Comunicación</span><span class="s">Decir que no y tres consejos</span><span class="ln">/ 07</span></a>
+      <a href="#p8" data-goto="7"><span class="t">Actualidad</span><span class="s">La Fed, el traspaso, Alemania e Israel</span><span class="ln">/ 08</span></a>
+      <a href="#p9" data-goto="8"><span class="t">Curiosidades</span><span class="s">Seis datos sorprendentes y verificados</span><span class="ln">/ 09</span></a>
+      <a href="#p10" data-goto="9"><span class="t">Más noticias</span><span class="s">El resto de la actualidad, en una línea</span><span class="ln">/ 10</span></a>
+      <a href="#p11" data-goto="10"><span class="t">Próximamente</span><span class="s">La agenda de los próximos siete días</span><span class="ln">/ 11</span></a>
+    </nav>
+  </div>
+  <div class="tc-r acc" aria-hidden="true">
+    <div class="tc-img"><img src="https://assets.realmadrid.com/is/image/realmadrid/ND-CHAMPIONS-J06-ARSENAL-RM-ALEGRIA-MBAPPE_AV20544?wid=1200&amp;hei=675" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 3: En un minuto" aria-hidden="true">
+<div class="t1 wm">
+  <h1>En un minuto</h1>
+  <div class="box acc"><p>El Real Madrid ganó 2-4 en el Emirates y suma un pleno de 18 puntos en la Champions, y el Barça, sin Lamine, Pedri ni De Jong, venció 2-1 al Manchester City. En Washington, la Reserva Federal subió los tipos al 4-4,25 % pese a la presión de Trump, mientras la Knesset vota hoy el gobierno de Gadi Eisenkot. En España, los recursos de Vox contra el voto exterior frenaron un día la entrega de actas, y Sánchez y Feijóo se verán el lunes en La Moncloa. El vestido negro de Diana se vendió por 7,2 millones de dólares, récord para una prenda.</p></div>
+  <div class="zz">
+    <div class="stack">
+      <h3>No te lo pierdas</h3>
+      <ol class="top3">
+        <li><b>Noche grande en la Champions</b>: el Madrid gana 2-4 al Arsenal y el Barça, 2-1 al City. <span class="via">p. 06</span></li>
+        <li><b>La Fed sube los tipos</b> por segunda vez este año, hasta el 4-4,25 %, y anuncia más para 2027. <span class="via">p. 08</span></li>
+        <li><b>El vestido de Diana</b> se convierte en la prenda más cara jamás subastada: 7,2 millones de dólares. <span class="via">p. 04</span></li>
+      </ol>
+    </div>
+    <div class="art"><img src="https://www.fcbarcelona.com/photo-resources/2026/12/08/5b08d6a2-2a27-487c-9b80-9355efb561c8/_MGA8929.jpg?width=624&amp;height=368" alt="Barcelona-Manchester City" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://i.abcnewsfe.com/a/181006cc-6d3b-4fb6-b353-ce2363cf118e/princess-diana-6-gty-jef-261007_1791400382825_2_16x9.jpg?w=1600" alt="Diana con el vestido negro en 1994" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <h3>Lo que viene</h3>
+      <p>Hoy, investidura de Eisenkot en la Knesset (16:30), entrega de los Nobel y las Guerreras ante Hungría en el Europeo. El viernes 11 se reúne la Junta Electoral Central; el sábado 12, Málaga-Barça, y el domingo 13, Madrid-Osasuna. El lunes 14, Sánchez y Feijóo en La Moncloa y arranca el G20 en Miami. El martes 15 empiezan los dieciseisavos de la Copa del Rey.</p>
+      <p>Todas las fechas, en la contraportada.</p>
+    </div>
+  </div>
+  <div class="box acc"><p>Cada noticia está resumida con nuestras propias palabras a partir de medios como EFE, Europa Press, Al Jazeera, The Times of Israel, CBS News, Público, El Independiente, El Español, Infobae, ABC News, FashionNetwork, 9to5Mac, Xataka, Fox Business, Psychology Today, Forbes, Smithsonian Magazine, Muy Interesante o Xataka Ciencia, y cada una cita su fuente.</p></div>
+  <span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 4: Moda" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Moda</h1><div class="chips"><span class="chip">Subastas</span><span class="chip">Negocio</span><span class="chip">Exposiciones</span></div></div>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Subastas · Sotheby's Nueva York</span>
+      <h2 class="tag">El «vestido de la venganza» de Diana bate el récord</h2>
+      <p>El vestido negro que Diana de Gales lució el 29 de junio de 1994 se vendió el miércoles 9 en Sotheby's Nueva York por 7.196.000 dólares con comisiones (5,8 millones de martillo), 24 veces la estimación más alta, que era de 300.000. Unos diez postores pujaron durante 15 minutos y se lo llevó una institución anónima que se compromete a preservarlo. Sotheby's lo considera la prenda más cara jamás subastada; el récord anterior era el vestido «Happy Birthday, Mr President» de Marilyn Monroe, vendido por 4,8 millones en 2016.</p>
+      <p>Es un cóctel de crepé de seda de la diseñadora griega Christina Stambolian, con hombros descubiertos y falda de gasa drapeada. Diana lo llevó a la Serpentine Gallery de Londres el mismo día en que el príncipe Carlos admitió su infidelidad en televisión, y la prensa lo bautizó como el «vestido de la venganza». Ya se había subastado en Christie's en 1997, poco antes de su muerte, por 39.098 libras con fines benéficos. Parte de lo recaudado ahora irá a NHS Lothian Charity.</p>
+      <span class="via">Vía ABC News · AFP / FashionNetwork</span>
+    </div>
+    <div class="stack">
+      <div class="art art-main"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/90f5/9f92/0af9/5f12/0723/2303/dbb8/30a1/b96f/6bf5/6bf5.jpg" alt="Exposición de Virgil Abloh" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Exposiciones · Nueva York</span>
+      <h3 class="h-sec">Virgil Abloh, en casi mil objetos</h3>
+      <p>The Shed abre hoy, jueves 10, «Virgil Abloh: The Codes», la gran retrospectiva del fundador de Off-White y director artístico de moda masculina de Louis Vuitton, que murió en 2021 a los 41 años. Reúne casi 1.000 piezas en unos 2.600 metros cuadrados: la recreación de su despacho de París, archivos de diseño, decenas de zapatillas Nike, un coche hecho con Mercedes y la portada de «Watch The Throne». La organiza su fundación con Nike y estará hasta el 18 de enero; la entrada cuesta 25 dólares y es gratis para estudiantes y menores de 18.</p>
+      <span class="via">Vía FashionNetwork · Time Out</span>
+    </div>
+  </div>
+  <div class="rows3">
+    <div class="stack">
+      <div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/3ffd/319e/58b6/9598/87c3/ed16/a128/437c/946c/d602/d602.png" alt="Lululemon" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Negocio · EE. UU.</span>
+      <h3 class="h-sec">Lululemon deja las zapatillas</h3>
+      <p>Sus ventas caen un 9 % en el trimestre, prevé una Navidad floja y dejará de vender calzado en 2027.</p>
+      <span class="via">Vía FashionNetwork</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/4ee7/f845/c01b/f7a5/c3e9/f4db/e88d/467a/1aa1/6b2a/6b2a.jpg" alt="Depop" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Segunda mano · Londres</span>
+      <h3 class="h-sec">El jefe de Depop se va</h3>
+      <p>Peter Semple sale tras la compra por eBay, por 1.200 millones de dólares; dos directivos de eBay toman el mando.</p>
+      <span class="via">Vía FashionNetwork</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/0a7c/900c/6e25/0d04/cb05/636d/8b0c/57f1/1ea3/0b39/0b39.jpg" alt="Inès de la Fressange" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Firmas · París</span>
+      <h3 class="h-sec">Inès de la Fressange puja por su marca</h3>
+      <p>Ofrece 100.000 euros, con B5 Group, por la firma en concurso que fundó en 1991. Hay siete ofertas.</p>
+      <span class="via">Vía FashionNetwork</span>
+    </div>
+  </div>
+  <span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 5: Tendencias" aria-hidden="true">
+<div class="t1">
+  <div class="hl-band acc"><h1>Tendencias</h1></div>
+  <div class="hl-body">
+    <div class="art hl-hero"><img src="https://9to5mac.com/wp-content/uploads/sites/6/2026/11/app-store-awards-2026.jpg?quality=82&amp;strip=all&amp;resize=1200,628" alt="App Store 2026" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="hl-lead">
+      <div class="stack"><span class="kick">Apps · Inteligencia artificial</span><h2>ChatGPT y Gemini, las apps del año en el iPhone</h2><span class="via">Vía 9to5Mac · iClarified · Particle</span></div>
+      <div class="stack">
+        <p>Apple publicó el miércoles 9 sus listas de lo más descargado de 2026 en EE. UU., y los asistentes de IA ocupan los dos primeros puestos entre las apps gratis para iPhone: ChatGPT, que ya fue número uno en 2025, y Google Gemini, que sube del décimo al segundo lugar. Detrás quedan TikTok, WhatsApp, Google, Threads, YouTube, Instagram, Gmail y CapCut; Claude es 13.º. En iPad manda YouTube, seguido de ChatGPT y Netflix.</p>
+        <p>Parte del salto se atribuye a la llegada de ChatGPT y Gemini a CarPlay. Entre los juegos gratis lideran Block Blast! y Roblox, y Minecraft es el juego de pago más descargado en iPhone e iPad. Las listas, publicadas una semana después de los App Store Awards, pueden consultarse en la pestaña «Hoy» de la tienda.</p>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="stack">
+        <div class="art"><img src="https://static1.ara.cat/clip/cf6e207f-53f1-4022-ae09-b4d42176f907_facebook-aspect-ratio_default_0.jpg" alt="Búsquedas de Google en España" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Búsquedas · España</span>
+        <h3>Mundial, vivienda y «farmear aura»</h3>
+        <p>Es lo que más creció en Google en 2026, junto a los JJ. OO. de invierno y la pensión. Rafael Jódar es el deportista más buscado.</p>
+        <span class="via">Vía Ara · Demócrata</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://wp.thenewdaily.com.au/wp-content/uploads/2022/09/1664091446-TikTok-misinformation-EDM.jpg?resize=1200%2C630" alt="TikTok" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Redes · Australia</span>
+        <h3>Primera multa del veto, para TikTok</h3>
+        <p>364.000 dólares australianos por no entregar documentos, justo al cumplirse un año de la prohibición a menores de 16.</p>
+        <span class="via">Vía The New Daily / AAP</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://a57.foxnews.com/static.foxbusiness.com/foxbusiness.com/content/uploads/2026/12/0/0/vevo-10-year-anniversary.jpg?ve=1&amp;tl=1" alt="Vevo" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Música · Vídeo</span>
+        <h3>Vevo cierra tras 17 años</h3>
+        <p>Dejará de operar en el primer trimestre de 2027; los videoclips seguirán en los canales de YouTube de cada artista.</p>
+        <span class="via">Vía Fox Business</span>
+      </div>
+    </div>
+  </div>
+  <span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 6: Deporte" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">Deporte</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">Fútbol · Champions League</span>
+      <h2>Pleno del Madrid en Londres y triunfo del Barça ante el City</h2>
+      <p>El Real Madrid ganó 2-4 al Arsenal el miércoles 9 en el Emirates, su primera victoria oficial ante los londinenses tras tres derrotas y un empate. Mbappé marcó en el 2' y el 19', Diomande en el 4' y Bellingham en el 45+3'; Ødegaard y Gyökeres marcaron para el Arsenal. El equipo de Mourinho suma 18 de 18 puntos y ya está matemáticamente en octavos. Un día antes, el Barça, sin Lamine Yamal, Pedri ni De Jong, venció 2-1 al Manchester City ante 60.689 espectadores con goles de Fermín (34') y Raphinha (78'); Haaland había empatado en el 73'.</p>
+      <h3>Dos jornadas por delante</h3>
+      <p>Tras la sexta jornada, el Madrid es líder con 18 puntos y el Barça, segundo con 15. Las dos últimas jornadas se juegan en enero: los ocho primeros van directos a octavos y del 9.º al 24.º disputan el playoff.</p>
+      <span class="via">Vía Real Madrid · FC Barcelona · El Debate</span>
+    </div>
+    <div class="art"><img src="https://www.elgoldigital.com/wp-content/uploads/2026/12/mbappe-bellingham-diomande-celebracion-arsenal-real-madrid-2026-12-09-6z5im9.webp" alt="Mbappé, Bellingham y Diomande celebran un gol" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-cols">
+    <div class="stack">
+      <div class="art"><img src="https://s3.elespanol.com/k/imgp/cms/elespanol/11420928.jpg?p=f:jpeg/c:3996:2248:nowe:0:207/w:1706/h:960&amp;h=WcMR1C8o" alt="PSV-Atlético" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Champions · Eindhoven</span>
+      <h3>El Atlético se complica</h3>
+      <p>Grimaldo adelantó al PSV de penalti y Pepi empató en el 85' (1-1). El Atlético es 19.º con 8 puntos; en enero, Bodø/Glimt y Fenerbahçe.</p>
+      <span class="via">Vía El Español</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://www.infobae.com/resizer/v2/L6MKOZUZWBEHLFPICKOM26SDJQ.jpg?auth=a6a1796a626f21bd5c2c1d3d0d4af5a9b5b7e746df5733d3748ca0cfd85d2873&amp;smart=true&amp;width=1200&amp;height=630&amp;quality=85" alt="Betis-Como" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Champions · Sevilla</span>
+      <h3>Tres palos y 0-0 del Betis</h3>
+      <p>Ante el Como, en La Cartuja, con 66.937 espectadores. El Betis es quinto con 13 puntos y sigue entre los ocho primeros.</p>
+      <span class="via">Vía EFE</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://www.infobae.com/resizer/v2/7IEXNH3LJVCWHL3EG6PRZ5AWUQ.jpg?auth=8faba3991491d9375532f35dde35b7d1e8d8c9be2dd45c15e12df9619f23fed9&amp;smart=true&amp;width=1200&amp;height=630&amp;quality=85" alt="Villarreal-Sabah" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Champions · Vila-real</span>
+      <h3>Doblete de Ayoze ante el Sabah</h3>
+      <p>El Villarreal ganó 4-2 el martes 8 y, con 9 puntos, entra en la zona de playoff (16.º).</p>
+      <span class="via">Vía EFE</span>
+    </div>
+  </div>
+  <span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 7: Comunicación" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Comunicación</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://cdn2.psychologytoday.com/assets/styles/manual_crop_1_91_1_1528x800/public/teaser_image/blog_entry/2026-02/chatgpt_image_feb_4__2026__05_23_39_pm.png.jpg?itok=9vTgXbtK" alt="Decir que no en el trabajo" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Trabajo · Poner límites</span>
+      <h2>Cómo decir que no sin dañar la relación</h2>
+      <p>Para la psicóloga Amanda Nimon-Peters, comprometerse de más es un problema de comunicación más que de agenda: decimos «sí» en el momento porque negarse cara a cara parece arriesgado. Varios estudios lo respaldan: quien pide subestima cuántas veces le dirán que sí y el esfuerzo que supone ayudar, y todos subestimamos lo que tardaremos en una tarea. Otro trabajo muestra que una alternativa bien planteada se percibe mejor que un rechazo seco.</p>
+      <p>Cómo aplicarlo: gana tiempo («Reviso mi carga y te digo esta tarde»), ofrece una alternativa («Ahora no puedo, pero te presento a alguien que sí») y no te extiendas en excusas, que invitan a negociar: basta un límite claro y temprano, como «Este mes no tengo hueco».</p>
+      <span class="via">Vía Psychology Today</span>
+    </div>
+  </div>
+  <div class="ex-box acc">
+    <div class="stack">
+      <div class="art"><img src="https://imageio.forbes.com/specials-images/imageserve/68950a16434dc491926c3d9f/0x0.jpg?format=jpg&amp;height=900&amp;width=1600&amp;fit=bounds" alt="Elegir el canal" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Consejo 1 · Elegir el canal</span>
+      <h3>El mensaje decide el canal</h3>
+      <p>Lo difícil, en persona; si un hilo de correos se tensa, llama; el email, para informar; y el mensaje de texto, solo para logística.</p>
+      <span class="via">Vía Forbes</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://imageio.forbes.com/specials-images/imageserve/693ae63e00f4039fe9424a9a/0x0.jpg?format=jpg&amp;height=900&amp;width=1600&amp;fit=bounds" alt="Charla trivial" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Consejo 2 · Conversar</span>
+      <h3>Da un detalle en la charla trivial</h3>
+      <p>En vez de «Bien, gracias», cuenta algo concreto para que el otro tenga de dónde tirar, y recuerda lo que te cuentan para retomarlo.</p>
+      <span class="via">Vía Forbes</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://cdn2.psychologytoday.com/assets/styles/manual_crop_1_91_1_1528x800/public/teaser_image/blog_entry/2026-12/businessladder_sergeynivensshutterstock_195352253.jpg?itok=Yq4dORRR" alt="Equipo de trabajo" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick">Consejo 3 · Escuchar al equipo</span>
+      <h3>Pregunta por qué se quedan</h3>
+      <p>Haz «entrevistas de permanencia»: qué les retiene, qué les haría irse y qué mejorarían. Solo 1 de cada 5 empleados cree que su jefe lo sabe.</p>
+      <span class="via">Vía Psychology Today</span>
+    </div>
+  </div>
+  <span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 8: Actualidad" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l acc">
+    <h1>Actualidad</h1>
+    <span class="kick">Economía · EE. UU.</span>
+    <h2>La Fed sube los tipos pese a la presión de Trump</h2>
+    <p>La Reserva Federal subió el miércoles 9 los tipos de interés un cuarto de punto, hasta el 4-4,25 %, su segunda subida del año tras la de septiembre, por 12 votos a 0. Su gráfico de previsiones apunta al menos a dos subidas más en 2027, con la inflación subyacente en el 3,3 % en octubre, la más alta en tres años. «Usamos nuestras herramientas para bajar la inflación en una economía vigorosa», dijo su presidente, Kevin Warsh.</p>
+    <div class="art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/reuters_6b1978f4-1796831476.jpg?resize=1920%2C1440" alt="Kevin Warsh" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <p>Trump había pedido un recorte «gigante» y la Casa Blanca acusó a la Fed de ser «totalmente política»; Warsh defendió su independencia. El Banco de Canadá también subió tipos, y hoy se publica el IPC de noviembre en EE. UU.</p>
+    <span class="via">Vía Al Jazeera · HNGN</span>
+  </div>
+  <div class="sp-r">
+    <h2>España</h2>
+    <div class="item">
+      <span class="n">01 · Elecciones</span>
+      <h3>Vox recurre el voto exterior</h3>
+      <p>Sus recursos frenaron el miércoles 9 la entrega de actas en el Congreso, reabierta hoy. La Junta Electoral Central se reúne el viernes 11; las Cortes se constituyen el 23.</p>
+      <span class="via">Vía Público · EFE</span>
+    </div>
+    <div class="item">
+      <span class="n">02 · Traspaso</span>
+      <h3>Sánchez y Feijóo, el lunes 14</h3>
+      <p>Se reunirán en La Moncloa para empezar el traspaso de poderes, su primera cita formal desde el 29-N. La investidura aún no tiene fecha.</p>
+      <span class="via">Vía Europa Press · El Independiente</span>
+    </div>
+    <hr>
+    <div class="art"><img src="https://assets3.cbsnewsstatic.com/hub/i/r/2026/12/08/f6fd4b7f-8b82-407f-9fe8-b93826d97fea/thumbnail/1200x630g2/810f57d9170b269ea6f3517d1440fc5a/ulrich-siegmund-2308301264.jpg" alt="Ulrich Siegmund" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <h2>Mundo</h2>
+    <div class="item">
+      <span class="n">03 · Alemania</span>
+      <h3>La AfD gobierna un estado</h3>
+      <p>Ulrich Siegmund fue elegido el martes 8 ministro-presidente de Sajonia-Anhalt con 44 votos. Es la primera vez desde 1945 que la ultraderecha gobierna un estado alemán.</p>
+      <span class="via">Vía CBS News</span>
+    </div>
+    <div class="item">
+      <span class="n">04 · Israel</span>
+      <h3>La Knesset vota hoy a Eisenkot</h3>
+      <p>Su gobierno en minoría de cinco partidos, con el ultraortodoxo Judaísmo Unido de la Torá, se vota a las 16:30. Netanyahu pasaría a la oposición.</p>
+      <span class="via">Vía The Times of Israel · AP</span>
+    </div>
+  </div>
+  <span class="pnum l on">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 9: Curiosidades" aria-hidden="true">
+<div class="t1 cu">
+  <div class="nw-head"><h1 class="h-page">Curiosidades</h1><div class="chips"><span class="chip">Ciencia</span><span class="chip">Historia</span><span class="chip">Naturaleza</span></div></div>
+  <div class="dbl"></div>
+  <div class="cu-grid">
+    <div class="stack">
+      <div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/HrpplxOfanlPjEa4mRhxuEMe5TU=/fit-in/1600x0/filters:focal(750x500:751x501)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/40/01/40016f6d-2de2-4a4a-a434-4caaf286804d/smithsonian_feature_images_35.png" alt="Rueda del rover VIPER" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">01</b> Espacio</span>
+      <h3>Una rueda lunar en Facebook</h3>
+      <p>Un excontratista de la NASA se declaró culpable de robar una rueda del rover lunar VIPER, valorada en más de 40.000 dólares, y anunciarla en Facebook Marketplace por 2.000. Lo descubrió un empleado de la NASA.</p>
+      <span class="via">Vía Smithsonian Magazine</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/OOpvbvk0KU9O5OYlMjRfAGF7Aks=/fit-in/1600x0/filters:focal(719x431:720x432)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/a4/e8/a4e8f8e7-8ac4-479c-9d2d-e23328b5432b/hydrophis_platurus_32924548.jpg" alt="Serpiente marina de vientre amarillo" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">02</b> Naturaleza</span>
+      <h3>Una serpiente tropical en California</h3>
+      <p>Una serpiente marina de vientre amarillo, venenosa pero no agresiva, apareció en una playa californiana. Es el octavo avistamiento documentado allí, y casi todos coinciden con El Niño.</p>
+      <span class="via">Vía Smithsonian Magazine</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://i.blogs.es/f3092e/magnific_b152bd9d9f69b26bdc310ac4f977472e.webp_ksxufck16b/1366_2000.jpeg" alt="Glaciar en la isla Navarino" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">03</b> Ciencia</span>
+      <h3>Buscaban un dragón y hallaron otro</h3>
+      <p>Tras 170 km a pie junto al cabo de Hornos buscando el «dragón de la Patagonia», un insecto de glaciar, encontraron a 780 metros un plecóptero sin alas que no coincide con ninguna especie conocida.</p>
+      <span class="via">Vía Xataka Ciencia</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://muyinteresante.okdiario.com/wp-content/uploads/sites/5/2026/12/a26120706-galileo-telescopio-cuatro-lentes-manuscrito-portada-og.jpg" alt="Manuscrito sobre un telescopio" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">04</b> Historia</span>
+      <h3>¿Un telescopio de Galileo en México?</h3>
+      <p>Un cuaderno de 1666 de la Biblioteca Nacional describe en Ciudad de México un telescopio de cuatro lentes atribuido a Galileo. Pero ese diseño se fecha hacia 1643, y Galileo murió en 1642.</p>
+      <span class="via">Vía Muy Interesante</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://muyinteresante.okdiario.com/wp-content/uploads/sites/5/2026/11/por-que-el-helado-derretido-sabe-mucho.jpg" alt="Helado derretido" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">05</b> Ciencia · Sabor</span>
+      <h3>El helado derretido no tiene más azúcar</h3>
+      <p>Tiene el mismo, pero sabe más dulce: el receptor TRPM5 de la lengua depende de la temperatura. A 0 °C casi no avisa al cerebro y entre 15 y 35 °C alcanza su máxima sensibilidad.</p>
+      <span class="via">Vía Muy Interesante</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://muyinteresante.okdiario.com/wp-content/uploads/sites/5/2026/11/como-era-luchar-con-una-armadura-de.jpg" alt="Armadura micénica de Dendra" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <span class="kick"><b class="cu-n">06</b> Historia · Deporte</span>
+      <h3>Once horas con armadura de bronce</h3>
+      <p>Trece infantes de marina combatieron 11 horas con una réplica de 23 kg de la armadura micénica de Dendra, de unos 3.500 años, para probar que se podía luchar con ella.</p>
+      <span class="via">Vía Muy Interesante</span>
+    </div>
+  </div>
+  <span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 10: Más noticias" aria-hidden="true">
+<div class="t1 mn">
+  <div class="mn-head"><h1 class="h-page">Más noticias</h1><p>El resto de la actualidad, en una línea.</p></div>
+  <div class="dbl"></div>
+  <div class="mn-list">
+      <div class="mn-row"><span class="kick">Actualidad</span><div><b>El juez Pedraz parte en dos el caso Leire Díez</b><span>Una causa investiga los contratos de la SEPI y otra la supuesta trama para obstaculizar causas judiciales.</span><i>Vía EFE · Ara</i></div></div>
+      <div class="mn-row"><span class="kick">Actualidad</span><div><b>Navi Pillay recibe hoy el Nobel de la Paz</b><span>La jueza sudafricana, de 85 años, lo recoge en Oslo; el resto de premios se entregan en Estocolmo.</span><i>Vía AFP</i></div></div>
+      <div class="mn-row"><span class="kick">Actualidad</span><div><b>Ucrania, EE. UU. y Europa, posición común</b><span>Revisaron borradores sobre garantías de seguridad; EE. UU. quiere un canje de prisioneros antes de Navidad.</span><i>Vía Kyiv Post</i></div></div>
+      <div class="mn-row"><span class="kick">Actualidad</span><div><b>Escalada entre Pakistán y Afganistán</b><span>Ataques cruzados tras un atentado que mató a ocho personas en la mina de Reko Diq, en Baluchistán.</span><i>Vía Euronews</i></div></div>
+      <div class="mn-row"><span class="kick">Moda</span><div><b>Jacquemus vuelve a China</b><span>Abre en Shanghái una tienda temporal hasta el 2 de enero, su primera operación propia en el país.</span><i>Vía FashionNetwork</i></div></div>
+      <div class="mn-row"><span class="kick">Moda</span><div><b>Carrefour vende ropa de segunda mano</b><span>Con Crush On, en 11 hipermercados de Francia y unos 40 previstos en 2027, desde 7-8 euros.</span><i>Vía FashionNetwork</i></div></div>
+      <div class="mn-row"><span class="kick">Tendencias</span><div><b>Meta lanza en España su agente Muse</b><span>Gratis, compra, gestiona el correo y reserva viajes; colaboran Mango, idealista, Fotocasa y eDreams.</span><i>Vía Xataka</i></div></div>
+      <div class="mn-row"><span class="kick">Tendencias</span><div><b>Llega Nano Banana 3 a Gemini</b><span>El editor de imágenes de Google cambia objetos sin tocar el resto, separa capas y sustituye textos.</span><i>Vía Xataka</i></div></div>
+      <div class="mn-row"><span class="kick">Deporte</span><div><b>Campanada en Múnich: Bayern 3-5 Slavia</b><span>Primera derrota del Bayern en casa en la fase de grupos o de liga desde 2013, tras 40 partidos.</span><i>Vía ESPN</i></div></div>
+      <div class="mn-row"><span class="kick">Deporte</span><div><b>Las Guerreras abren hoy la ronda principal</b><span>Ante Hungría a las 15:00 en Cluj-Napoca; los dos primeros del grupo pasan a semifinales del Europeo.</span><i>Vía El Cotidiano</i></div></div>
+  </div>
+  <span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 11: Próximamente" aria-hidden="true">
+<div class="t1 bk">
+  <div class="bk-top">
+    <div class="bk-block acc">
+      <h1>Próximamente</h1>
+      <div class="cal">
+        <div><span>Jue 10 dic · 15:00</span><p><b>Balonmano: España-Hungría</b><i>Europeo femenino, Cluj-Napoca · Deporte</i></p></div>
+        <div><span>Jue 10 dic · 15:00</span><p><b>Lanzamiento The North Face x SKIMS</b><i>Online · Moda</i></p></div>
+        <div><span>Jue 10 dic · 16:30</span><p><b>Investidura del gobierno de Eisenkot</b><i>Knesset, Jerusalén · Actualidad</i></p></div>
+        <div><span>Jue 10 dic · 18:45 y 21:00</span><p><b>Marsella-Celta y Real Sociedad-Torreense</b><i>Europa League · Deporte</i></p></div>
+        <div><span>Jue 10 y vie 11 · 20:45</span><p><b>Paris-Real Madrid y Partizan-Barça</b><i>Euroliga · Deporte</i></p></div>
+        <div><span>Vie 11 dic</span><p><b>La Junta Electoral Central estudia los recursos de Vox</b><i>Madrid · Actualidad</i></p></div>
+        <div><span>Vie 11 dic · 12:00</span><p><b>Cápsula Palace x Carhartt WIP</b><i>Web de Palace · Moda</i></p></div>
+        <div><span>Sáb 12 dic · 15:00</span><p><b>Balonmano: España-Montenegro</b><i>Europeo femenino, Cluj-Napoca · Deporte</i></p></div>
+        <div><span>Sáb 12 dic · 18:30</span><p><b>LaLiga: Málaga-Barcelona</b><i>La Rosaleda · Deporte</i></p></div>
+        <div><span>Dom 13 dic · 21:00</span><p><b>LaLiga: Real Madrid-Osasuna</b><i>Santiago Bernabéu · Deporte</i></p></div>
+        <div><span>Lun 14 dic</span><p><b>Reunión de Sánchez y Feijóo</b><i>La Moncloa, Madrid · Actualidad</i></p></div>
+        <div><span>Lun 14 dic</span><p><b>Cecilie Bahnsen x Alpha Industries, en tiendas</b><i>Todo el mundo · Moda</i></p></div>
+        <div><span>Lun 14 – mar 15 dic</span><p><b>Cumbre del G20</b><i>Doral, Miami · Actualidad</i></p></div>
+        <div><span>Lun 14 dic · 17:30</span><p><b>Balonmano: España-Noruega</b><i>Europeo femenino, Cluj-Napoca · Deporte</i></p></div>
+        <div><span>Mar 15 dic · 21:00</span><p><b>Copa: Zaragoza-Barça y Antequera-Villarreal</b><i>Dieciseisavos · Deporte</i></p></div>
+        <div><span>Mié 16 dic · 21:00</span><p><b>Copa: Arosa-Atlético</b><i>A Lomba, Vilagarcía · Deporte</i></p></div>
+      </div>
+      <p class="bk-note">Horas peninsulares de España. Cada noticia de Al Día es un resumen escrito para esta edición, con sus fuentes citadas; las imágenes pertenecen a los medios enlazados.</p>
+    </div>
+    <div class="bk-strip"></div>
+  </div>
+
+    <div class="art bk-art" role="img" aria-label="Ilustración: un cine al atardecer con un rótulo que dice Nos vemos el martes">
+    <svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#DDEDE3"/><rect y="150" width="800" height="120" fill="#B7D6C3"/><rect y="270" width="800" height="210" fill="#5FA37C"/>
+      <circle cx="640" cy="230" r="70" fill="#FAFDFB"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#173F2A"/>
+      <rect x="250" y="150" width="300" height="330" fill="#1E5B3C" stroke="#12201A" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#12201A"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FAFDFB" stroke="#12201A" stroke-width="6"/>
+      <g fill="#5FA37C"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="26" fill="#12201A">NOS VEMOS EL MARTES</text>
+      <g fill="#12201A"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#5FA37C" stroke="#12201A" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#12201A"/>
+    </svg>
+  </div>
+</div>
+</section>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="Todas las páginas" title="Todas las páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Reproducción automática" aria-pressed="false" title="Reproducción automática"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="Primera página" title="Primera página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Página actual: escribe un número y pulsa Intro"><span id="total">/ 11</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Última página" title="Última página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Cambiar a página única" title="Página única / doble"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">Todas las páginas</h2><button type="button" class="close" id="thumbsClose">Cerrar</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Portada', 'Sumario', 'En un minuto', 'Moda', 'Tendencias', 'Deporte', 'Comunicación', 'Actualidad', 'Curiosidades', 'Más noticias', 'Próximamente'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('aldia-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Cambiar a página única' : 'Cambiar a página doble');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('aldia-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Página ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
