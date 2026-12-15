@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Al Día #14 · 15 de diciembre de 2026</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!-- Al Día #14. Maquetación basada en la plantilla de revista: páginas de 800x1130 px, visor con página doble/única, zoom, miniaturas y botón PDF. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #0D1222;
+  --desk-raised: #1A2340;
+  --desk-line: #33426E;
+  --paper: #EDF1FB;
+  --ink: #141A2C;
+  --accent: #A8BCEE;
+  --muted: #97A8D2;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(20, 26, 44, 0.28), rgba(20, 26, 44, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(20, 26, 44, 0.28), rgba(20, 26, 44, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(13, 18, 34, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Al Día: páginas blancas, un acento frío (azul ultramar), Playfair Display para titulares y Figtree para el texto */
+.t1 {
+  --acc: #2B4488; --tint: #D9E1F4; --tint2: #B3C2E6; --paper: #FAFBFE; --ink: #141A2C; --soft: #3C465E; --mute: #5D6A8C; --on: #F1F4FC; --on-soft: #CBD6F2; --gold: #6F8BCB;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #B3C2E6 0deg 9deg, #EDF1FB 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #4563B0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #1B2C5C; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(241, 244, 252, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(241, 244, 252, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* Al Día: imágenes de noticias y páginas añadidas */
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.t1 .h-sec { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.t1.nw .rows { gap: 22px 30px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1.nw .rows p { font-size: 13.5px; line-height: 1.5; }
+.rows3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 2px solid var(--tint2); padding-top: 20px; }
+.rows3 .art { height: 120px; }
+.rows3 p { font-size: 13px; line-height: 1.5; }
+.t1.cu { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 20px; }
+.cu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
+.cu-grid .art { height: 150px; }
+.cu-grid h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.cu-grid p { font-size: 13.5px; line-height: 1.5; }
+.cu-n { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; margin-right: 6px; color: var(--acc); }
+.t1.pf .pf-row .art { height: 168px; }
+.t1.bk .bk-top { height: 890px; }
+.t1.bk .bk-block { gap: 18px; padding-top: 50px; }
+.t1.bk .cal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; border-bottom: 1px solid rgba(241, 244, 252, 0.32); }
+.t1.bk .cal div { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 9px 0; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .cal p { margin: 0; }
+.t1.bk .cal span { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-soft); }
+.t1.bk .cal b { font-size: 14.5px; line-height: 1.35; }
+.t1.nw { gap: 18px; }
+.t1.nw .rows .art-main { height: 180px; }
+.rows3 { padding-top: 16px; }
+.rows3 .art { height: 104px; }
+.t1 .hl-hero { flex: none; height: 180px; }
+.t1 .hl-lead, .t1 .hl-body .cols3 { flex: none; }
+.t1 .hl-lead { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.t1 .hl-lead p { font-size: 13.5px; line-height: 1.5; }
+.t1 .hl-body .cols3 .art { height: 112px; }
+.t1 .hl-body .cols3 p { font-size: 13px; }
+.t1.pf { gap: 20px; }
+.t1 .pf-box { grid-template-columns: minmax(0, 1fr) 230px; padding: 24px; }
+.t1 .pf-box p { font-size: 13.5px; line-height: 1.5; }
+.t1 .pf-box .art { min-height: 0; }
+.pf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pf-cols .art { height: 112px; }
+.pf-cols h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.pf-cols p { font-size: 13px; line-height: 1.5; }
+.t1.ex { gap: 20px; }
+.t1 .ex-top .art { height: 300px; }
+.t1 .ex-top p { font-size: 13.5px; line-height: 1.5; }
+.t1 .ex-box { padding: 24px; }
+.t1 .ex-box .art { height: 100px; }
+.t1 .ex-box p { font-size: 13px; }
+.t1 .sp-r .art { height: 150px; flex: none; }
+.t1 .sp-l .art { height: 230px; flex: none; }
+.t1 .sp-l p, .t1 .sp-r .item p { font-size: 13.5px; line-height: 1.5; }
+.t1.mn { gap: 14px; padding-top: 50px; }
+.t1 .mn-row { padding: 9px 0; grid-template-columns: 104px minmax(0, 1fr); }
+.t1 .mn-row b { font-size: 17.5px; }
+.t1 .mn-row div > span { font-size: 13.5px; line-height: 1.42; }
+.t1.nw { gap: 16px; padding-top: 46px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1 .rows3 .art { height: 78px; }
+.t1 .rows3 .h-sec, .t1.nw .h-sec { font-size: 19px; }
+.t1 .cu-grid { gap: 22px 24px; }
+.t1 .cu-grid .art { height: 124px; }
+.t1 .mn-row { padding: 7px 0; }
+.t1 .mn-row > div { gap: 3px; }
+.t1 .mn-row b { font-size: 17px; }
+.t1 .hl-hero { height: 150px; }
+.t1.bk .bk-block { gap: 14px; padding-top: 46px; }
+.t1.bk .cal div { padding: 7px 0; }
+.t1.mn .mn-row div > span { line-height: 1.38; }
+.t1 .hl-hero { height: 220px; }
+.t1 .hl-body { gap: 18px; }
+.t1.pf { gap: 26px; }
+.t1 .pf-cols .art { height: 124px; }
+.t1.ex { gap: 28px; }
+.t1 .ex-top .art { height: 420px; }
+.t1 .ex-box .art { height: 140px; }
+.t1 .ex-box .stack, .t1 .ex-box .kick { min-width: 0; }
+.t1 .cu-grid { gap: 32px 24px; }
+.t1 .cu-grid .art { height: 190px; }
+.t1 .rows3 .art { height: 110px; }
+.cu-grid .cu-ill > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div><b>Al Día</b> <span>Número 14 · 15 dic 2026</span></div>
+  <span id="label">Portada</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+
+<section class="page" aria-label="Página 1: Portada" aria-hidden="true">
+<div class="t1 cv">
+<div class="cv-top"><span>Número 14 · Martes y jueves</span><span>15 de diciembre de 2026</span></div>
+<div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Al Día</div><div class="dbl"></div></div>
+<div class="art cv-art"><img src="https://f.rpp-noticias.io/2026/12/15/142414_1939545.jpg?width=1200&amp;quality=85" alt="Cumbre del G20 en Miami" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+<div class="cv-foot"><div class="cv-box acc"><b>38</b>historias: moda, tendencias, deporte, comunicación, actualidad y curiosidades</div>
+<div class="cv-head"><h2>Putin desafía al G20 y Trump anuncia treguas navideñas</h2><p>Europa le planta cara en Miami por Ucrania. Además: Sánchez y Feijóo acuerdan una comisión para el traspaso, Cataluña despide a Maragall, Barça y Madrid golean y Armani ultima la venta de un 15 %.</p></div></div>
+
+</div>
+</section>
+
+<section class="page" aria-label="Página 2: Sumario" aria-hidden="true">
+<div class="t1 tc">
+<div class="tc-l"><h1>Sumario</h1><div class="dbl"></div><nav class="toc" aria-label="Sumario">
+<a href="#p3" data-goto="2"><span class="t">En un minuto</span><span class="s">El resumen, el Top 3 y lo que viene</span><span class="ln">/ 03</span></a>
+<a href="#p4" data-goto="3"><span class="t">Moda</span><span class="s">Armani, Hermès en bolsa, Milán masculina</span><span class="ln">/ 04</span></a>
+<a href="#p5" data-goto="4"><span class="t">Tendencias</span><span class="s">Tres minutos al teléfono, la caída de Meta</span><span class="ln">/ 05</span></a>
+<a href="#p6" data-goto="5"><span class="t">Deporte</span><span class="s">Goleadas de Barça y Madrid, cinco medallas</span><span class="ln">/ 06</span></a>
+<a href="#p7" data-goto="6"><span class="t">Comunicación</span><span class="s">Aprender en vez de ganar y tres consejos</span><span class="ln">/ 07</span></a>
+<a href="#p8" data-goto="7"><span class="t">Actualidad</span><span class="s">El G20, el traspaso, Maragall e Israel</span><span class="ln">/ 08</span></a>
+<a href="#p9" data-goto="8"><span class="t">Curiosidades</span><span class="s">Seis datos sorprendentes y verificados</span><span class="ln">/ 09</span></a>
+<a href="#p10" data-goto="9"><span class="t">Más noticias</span><span class="s">El resto de la actualidad, en una línea</span><span class="ln">/ 10</span></a>
+<a href="#p11" data-goto="10"><span class="t">Próximamente</span><span class="s">La agenda de los próximos siete días</span><span class="ln">/ 11</span></a>
+</nav></div>
+<div class="tc-r acc" aria-hidden="true"><div class="tc-img"><img src="https://f.rpp-noticias.io/2026/12/15/142414_1939545.jpg?width=1200&amp;quality=85" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div></div>
+<span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 3: En un minuto" aria-hidden="true">
+<div class="t1 wm">
+<h1>En un minuto</h1>
+<div class="box acc"><p>Putin intervino por videoconferencia en el G20 de Miami y negó que lo de Ucrania fuera una invasión; los líderes europeos le respondieron uno tras otro y Trump anunció tres treguas navideñas y un canje de 3.404 prisioneros. En España, Sánchez y Feijóo pactaron una comisión para el traspaso de poderes, a la que se suma Vox, y Cataluña despide con cuatro días de luto a Pasqual Maragall, que murió el domingo a los 85 años. El Barça ganó 0‑6 en Málaga y el Madrid, 5‑0 a Osasuna. Y Armani podría vender un 15 % de la casa antes de Navidad.</p></div>
+<div class="zz"><div class="stack"><h3>No te lo pierdas</h3><ol class="top3">
+<li><b>Choque en el G20</b>: Europa responde a Putin y Trump anuncia tres treguas entre el 24 de diciembre y el 8 de enero. <span class="via">p. 08</span></li>
+<li><b>Arranca el traspaso</b>: Sánchez y Feijóo crean una comisión de trabajo, con Vox dentro. <span class="via">p. 08</span></li>
+<li><b>Fin de semana de goleadas</b>: 0‑6 del Barça y 5‑0 del Madrid, que sigue a ocho puntos. <span class="via">p. 06</span></li></ol></div>
+<div class="art"><img src="https://images.euronews.com/articles/stories/10/03/31/73/1200x675_cmsv2_bff9f0b1-4b6b-5222-8559-3c8de860cd0f-10033173.jpg" alt="Sánchez y Feijóo en el Congreso el 6 de diciembre" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+<div class="art"><img src="https://theobjective.com/wp-content/uploads/2026/12/barcc-a-fermin-lopez-lee-gratis.jpg" alt="Fermín celebra un gol en La Rosaleda" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+<div class="stack"><h3>Lo que viene</h3><p>Hoy acaba el G20, se publican el IPC de noviembre y las nominaciones a los Goya, y empieza la Copa con el Zaragoza-Barça. El miércoles 16, capilla ardiente de Maragall. El jueves 17 decide tipos el BCE, se reúne el Consejo Europeo y el Madrid visita Ávila. El fin de semana LaLiga cierra el año, y el martes 22, la Lotería de Navidad.</p><p>Todas las fechas, en la contraportada.</p></div></div>
+<div class="box acc"><p>Cada noticia está resumida con nuestras propias palabras a partir de medios como EFE, Infobae, Euronews, El Español, RPP, The Objective, Reuters, Bloomberg, FashionNetwork, Xataka, N+, Fast Company, PsyPost, Forbes, Greater Good o Smithsonian Magazine, y cada una cita su fuente.</p></div>
+<span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 4: Moda" aria-hidden="true">
+<div class="t1 nw">
+<div class="nw-head"><h1 class="h-page">Moda</h1><div class="chips"><span class="chip">Negocio</span><span class="chip">Lujo</span><span class="chip">Pasarelas</span></div></div>
+<div class="rows"><div class="stack"><span class="kick">Negocio · Milán</span><h2 class="tag">Armani ultima la venta de un 15 % antes de Navidad</h2>
+<p>La venta de una primera participación del 15 % de Giorgio Armani podría cerrarse antes de que acabe el año, incluso en torno a Navidad, según dos fuentes citadas por Reuters, que advierten de que aún quedan flecos. L'Oréal se quedaría con cerca del 10 %, EssilorLuxottica con entre el 2 % y el 3 %, y los herederos del diseñador, con el resto. LVMH, el otro candidato que nombraba el testamento, habría decidido no participar. El grupo no ha querido hacer comentarios.</p>
+<p>Armani murió en septiembre de 2025, a los 91 años, y dejó escrito que se vendiera alrededor del 15 % en un plazo de 12 a 18 meses, con preferencia para sus socios de perfumes y gafas. Banqueros y asesores valoran la casa entre 5.000 y 7.000 millones de euros, así que el paquete podría valer unos 1.000 millones. Después tocaría el paso mayor: vender entre otro 30 % y un 54,9 %, o salir a bolsa.</p><span class="via">Vía Reuters / FashionNetwork</span></div>
+<div class="stack"><div class="art art-main"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/f8dc/12c5/5dbc/067c/84bc/954f/2775/10fc/4ade/11cc/11cc.jpg" alt="Hermès" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Lujo · Bolsa</span><h3 class="h-sec">Barclays aconseja vender Hermès</h3><p>El banco británico ve negativo el lujo europeo para 2027 y rebaja a Hermès a «infraponderar», una recomendación equivalente a vender y poco habitual en la firma del Birkin: solo hay otras dos. Baja su precio objetivo de 1.570 a 1.090 euros, un 11 % menos que el cierre del viernes 11, cuando la acción ya perdía más de un 40 % en el año. También recorta LVMH, de 470 a 410 euros. Lo achaca al débil consumo, sobre todo en China, y a unos márgenes difíciles de prever; desconfía en especial de la marroquinería y del cliente aspiracional.</p><span class="via">Vía Bloomberg / FashionNetwork</span></div>
+</div>
+<div class="rows3">
+<div class="stack"><div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/3f81/60e6/b8f0/ea36/fb2d/4d16/698b/5390/7ee6/3caf/3caf.jpg" alt="Semana de la moda masculina de Milán" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Pasarelas · Milán</span><h3 class="h-sec">Milán masculina: 80 citas en enero</h3><p>Del 15 al 19 de enero, con 19 desfiles presenciales. Abre Zegna, debuta en pasarela Woolrich, vuelve Dsquared2 y cierra Giorgio Armani. Llega con el sector italiano en baja: un 1,6 % menos en nueve meses.</p><span class="via">Vía FashionNetwork</span></div>
+
+<div class="stack"><div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/677b/fb09/5e45/02c7/9200/e96c/aca2/486e/9cc6/c0ab/c0ab.jpg" alt="Louis Vuitton en Hong Kong" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Tiendas · Hong Kong</span><h3 class="h-sec">Vuitton abre una megatienda</h3><p>Unos 3.700 m² y dos plantas en el centro comercial K11 Musea, para reactivar la demanda china. Pietro Beccari, máximo responsable de la marca, asistió a la inauguración previa.</p><span class="via">Vía Bloomberg / FashionNetwork</span></div>
+
+<div class="stack"><div class="art"><img src="https://media.fashionnetwork.com/cdn-cgi/image/fit=cover,width=600,height=600,format=auto/m/1c86/9ce9/ff0a/5a8d/ae80/8be6/b779/3529/22ed/1383/1383.jpg" alt="Paris/64" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Marca española · Zaragoza</span><h3 class="h-sec">Paris/64, de Illueca a Tokio</h3><p>La firma de bolsos abre tienda temporal en Ginza hasta el 17 de enero y, este mes, una permanente en París. Fundada en 2019, fabrica en Illueca y aspira a facturar 30 millones de euros en 2030.</p><span class="via">Vía FashionNetwork</span></div>
+
+</div>
+<span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 5: Tendencias" aria-hidden="true">
+<div class="t1">
+<div class="hl-band acc"><h1>Tendencias</h1></div><div class="hl-body"><div class="art hl-hero"><img src="https://i.blogs.es/4e80e0/vitaly-gariev-hqtmnqzxv00-unsplash/840_560.jpeg" alt="Atención telefónica" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+<div class="hl-lead"><div class="stack"><span class="kick">Consumo · España</span><h2>Tres minutos: lo máximo que debería hacerte esperar una empresa</h2><span class="via">Vía Xataka</span></div>
+<div class="stack"><p>El 28 de diciembre acaba el año de adaptación a la ley de atención a la clientela. Desde entonces, el 95 % de las llamadas debe atenderse, de media, en menos de tres minutos, y no se podrá cortar una llamada por exceso de espera. Los menús y los asistentes con IA siguen permitidos, pero hay que poder pedir una persona en cualquier momento. Si no te convence la respuesta, puedes exigir un supervisor, que te atenderá en esa llamada o antes de que acabe el día laborable.</p>
+<p>Las reclamaciones por cobros indebidos se contestan en cinco días, las incidencias por cortes en dos horas (la respuesta, no la reparación) y el resto en 15 días hábiles. Obliga a los servicios básicos (luz, agua, telefonía, transporte, banca) y a las empresas con 250 empleados o más de 50 millones de facturación, con excepciones para comercializadoras pequeñas. Consejo: apunta fecha, hora y número de referencia.</p></div></div>
+<div class="cols3">
+<div class="stack"><div class="art"><img src="https://static.nmas.com.mx/Nmas/cms/que-paso-whatsapp-instagram-facebook-diciembre-2026-1376x774.jpg" alt="Caída de WhatsApp, Instagram y Facebook" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Redes · Meta</span><h3>WhatsApp e Instagram, caídos de madrugada</h3><p>Fallaron entre el domingo 13 y el lunes 14, también en España. También cayeron Facebook, Messenger y el agente Muse. Meta culpa a un fallo técnico en un sistema interno, ya resuelto, descarta un ciberataque y pide disculpas.</p><span class="via">Vía N+</span></div>
+
+<div class="stack"><div class="art"><img src="https://images.fastcompany.com/image/upload/f_webp,q_auto,c_fit/wp-cms-2/2026/12/AP26344574917030.jpg" alt="Merriam-Webster, palabra del año" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Lenguaje · EE. UU.</span><h3>«Agency», palabra del año</h3><p>Merriam-Webster elige la capacidad de decidir por uno mismo, como reflejo de la ansiedad ante la IA. Las búsquedas crecieron todo el año, sin un pico concreto. Comparte raíz con los «agentes» de IA y sucede a «slop». Entre las finalistas, «prompt» y «maxxing».</p><span class="via">Vía Fast Company</span></div>
+
+<div class="stack"><div class="art"><img src="https://i.blogs.es/5b2159/hm-hospitales/840_560.jpeg" alt="HM Hospitales" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Privacidad · España</span><h3>HM Hospitales avisa de una filtración</h3><p>Expone DNI, contacto y datos de salud de pacientes. Lo supo el día 4 y lo anunció el 11; no dice a cuántos afecta. Ha informado a la Agencia de Protección de Datos, que ya la multó con 200.000 euros en 2024 por otro caso.</p><span class="via">Vía Xataka</span></div>
+
+</div></div>
+<span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 6: Deporte" aria-hidden="true">
+<div class="t1 pf">
+<h1 class="h-page">Deporte</h1><div class="pf-box acc"><div class="stack"><span class="kick">Fútbol · LaLiga, jornada 16</span><h2>El Barça golea 0‑6 en Málaga y el Madrid responde con cinco</h2>
+<p>El Barça resolvió el sábado 12 en La Rosaleda con dos goles de Fermín (15' y 33'), un penalti de Raphinha antes del descanso, otros dos de Gabriel Jesus en tres minutos (77' y 80') y el último de Adeyemi (85'). Durmió con once puntos de ventaja, hasta que el domingo 13 contestó el Madrid en el Bernabéu: 5‑0 a Osasuna ante 68.106 espectadores, con tantos de Mbappé de penalti (23'), Bernardo Silva (51'), Güler (69'), Vinícius (77') y Carlos Espí (89').</p>
+<h3>Ocho puntos antes del parón</h3><p>El Barça suma 48 puntos y el Madrid, 40. El Málaga sigue colista, con 5 y sin ganar. La última jornada de 2026 trae un Barça-Real Sociedad el sábado 19 y un Deportivo-Real Madrid el domingo 20, ambos a las 21:00; antes, esta semana, los dos juegan la Copa.</p><span class="via">Vía Infobae · The Objective · La Grada</span></div>
+<div class="art"><img src="https://www.infobae.com/resizer/v2/UBM6MLIFCRGCTJN4QK7SPZ5Z4M.jpg?auth=2e43a1b7db264208d8d0a7cf3a5725c898c5ebcb629f52b43c93f1ca416890e4&amp;smart=true&amp;width=1200&amp;height=630&amp;quality=85" alt="Real Madrid-Osasuna" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div></div>
+<div class="pf-cols">
+<div class="stack"><div class="art"><img src="https://www.infobae.com/resizer/v2/HRFF537DZ5BERDQYQBFBW3AMG4.jpg?auth=cbe39c89bc2ae96890b61640eabc0faa453d7f7ef69feed3319542d80a2353ab&amp;smart=true&amp;width=1200&amp;height=630&amp;quality=85" alt="Atlético de Madrid-Valencia" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">LaLiga · Metropolitano</span><h3>El Valencia frena al Atlético</h3><p>Empate a dos con todos los goles antes del descanso: Copete en propia puerta y Grimaldo, por un lado; Sadiq y Danjuma, por el otro. El Atlético, tercero, queda a 13 puntos del líder.</p><span class="via">Vía Infobae · La Grada</span></div>
+
+<div class="stack"><div class="art" role="img" aria-label="Ilustración: colinas con un recorrido de cross y tres medallas"><svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="140" fill="#D9E1F4"/><circle cx="246" cy="34" r="18" fill="#FAFBFE"/><path d="M0 92 C 60 58, 120 78, 170 66 S 260 60, 300 80 V140 H0 Z" fill="#B3C2E6"/><path d="M0 116 C 70 92, 150 122, 300 98 V140 H0 Z" fill="#2B4488"/><path d="M0 132 C 80 110, 160 134, 300 112" fill="none" stroke="#FAFBFE" stroke-width="3" stroke-dasharray="10 8"/><g stroke="#141A2C" stroke-width="3"><path d="M92 16 L104 48 M116 16 L104 48 M138 16 L150 48 M162 16 L150 48 M184 16 L196 48 M208 16 L196 48" fill="none"/><circle cx="104" cy="60" r="15" fill="#FAFBFE"/><circle cx="150" cy="60" r="15" fill="#FAFBFE"/><circle cx="196" cy="60" r="15" fill="#6F8BCB"/></g></svg></div><span class="kick">Atletismo · Belgrado</span><h3>Cinco medallas en el Europeo de cross</h3><p>Rodrigue Kwizera fue plata con el mismo tiempo que el ganador, el francés Schrubb (22:42). También platas por equipos, masculina y femenina, y dos bronces de categorías inferiores.</p><span class="via">Vía Infobae · Herqles</span></div>
+
+<div class="stack"><div class="art" role="img" aria-label="Ilustración: un balón de balonmano entrando en la portería"><svg viewBox="0 0 300 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="140" fill="#2B4488"/><path d="M0 118 H300" stroke="#D9E1F4" stroke-width="4"/><g stroke="#B3C2E6" stroke-width="1.5"><path d="M110 30 V118 M130 30 V118 M150 30 V118 M170 30 V118 M190 30 V118 M210 30 V118 M230 30 V118 M90 46 H250 M90 64 H250 M90 82 H250 M90 100 H250"/></g><path d="M90 118 V26 H250 V118" fill="none" stroke="#FAFBFE" stroke-width="9"/><path d="M90 118 V26 H250 V118" fill="none" stroke="#6F8BCB" stroke-width="9" stroke-dasharray="14 14"/><circle cx="206" cy="66" r="19" fill="#FAFBFE" stroke="#141A2C" stroke-width="4"/><path d="M190 58 C 202 66, 212 66, 222 56 M196 82 C 202 72, 214 70, 224 74" fill="none" stroke="#141A2C" stroke-width="3"/><path d="M30 104 L92 84 M22 88 L80 74" stroke="#D9E1F4" stroke-width="4" stroke-linecap="round"/></svg></div><span class="kick">Balonmano · Europeo</span><h3>Las Guerreras, sin semifinales</h3><p>Perdieron 31‑24 ante Noruega, su tercera derrota seguida en la ronda principal; ya llegaban sin opciones. Hoy se despiden ante Rumanía, a las 15:00.</p><span class="via">Vía EFE · El Cotidiano</span></div>
+
+</div>
+<span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 7: Comunicación" aria-hidden="true">
+<div class="t1 ex">
+<h1 class="h-page">Comunicación</h1><div class="ex-top"><div class="art"><img src="https://www.psypost.org/wp-content/uploads/2026/12/debate.jpg" alt="Dos personas debaten" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><div class="stack"><span class="kick">Persuasión · Debatir</span><h2>Si vas a ganar la discusión, cambias menos de idea</h2>
+<p>Investigadores de la Universidad Hebrea de Jerusalén pusieron a 466 personas a hablar unos 12 minutos por videollamada con alguien de opinión contraria. A unas les pidieron ganar el debate, con un pequeño premio en dinero; a otras, aprender del otro. Entre quienes iban a ganar, solo el 23 % acercó su postura y el 58 % no se movió; entre quienes iban a aprender se acercó el 42 %, frente al 31 % del grupo sin consigna.</p>
+<p>Cómo aplicarlo: antes de una conversación tensa, cambia el objetivo de «que me dé la razón» a «entender por qué lo ve así». Los autores piden cautela: la ventaja de aprender sobre no tener consigna rozó la significación estadística sin alcanzarla, y se estudió un solo tema, entre desconocidos.</p><span class="via">Vía PsyPost · Communication Research</span></div></div>
+<div class="ex-box acc">
+<div class="stack"><div class="art"><img src="https://imageio.forbes.com/specials-images/imageserve/6a67d5888be8a0cd3f2eb1b3/0x0.jpg?format=jpg&amp;crop=2814,1582,x183,y0,safe&amp;height=900&amp;width=1600&amp;fit=bounds" alt="Negociar" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Consejo 1 · Negociar</span><h3>«Me encantaría que saliera bien»</h3><p>Dilo justo después de tu petición: muestra que buscas algo bueno para los dos. Y no rebajes tu oferta antes de oír la respuesta.</p><span class="via">Vía Forbes</span></div>
+
+<div class="stack"><div class="art"><img src="https://ggsc.s3.us-west-2.amazonaws.com/assets/images/family_conflict_is_normal_its_the_repair_that_matters_-_abcdef_-_0a21b39134b316e51cdc0dd96c5e6bca3c0093e9-fb_-_abcdef_-_94b15742ccdfc3b16fb1fe35872167fe8d42c35d.jpg" alt="Conflicto en familia" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Consejo 2 · En familia</span><h3>Repara la bronca sin «peros»</h3><p>Reconoce el daño, discúlpate sin condiciones y di qué harás para que no se repita. Discutir es normal; lo que cuenta es arreglarlo.</p><span class="via">Vía Greater Good (UC Berkeley)</span></div>
+
+<div class="stack"><div class="art"><img src="https://images.fastcompany.com/image/upload/f_webp,q_auto,c_fit,w_1024,h_1024/wp-cms-2/2025/06/p-91352403-transform-your-public-speaking.jpg" alt="Hablar en público" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Consejo 3 · En público</span><h3>Traduce cada cifra</h3><p>Un dato suelto se olvida. Compáralo con algo cercano a tu público y dale a la idea un nombre propio, fácil de repetir.</p><span class="via">Vía Fast Company</span></div>
+
+</div>
+<span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 8: Actualidad" aria-hidden="true">
+<div class="t1 sp">
+<div class="sp-l acc"><h1>Actualidad</h1><span class="kick">Internacional · G20 de Miami</span><h2>Putin desafía al G20 y Trump anuncia treguas navideñas</h2>
+<p>Vladímir Putin intervino el lunes 14 por videoconferencia en la cumbre del G20, en el complejo de Trump en Doral, y sostuvo que la ofensiva de 2022 «no fue una invasión». Pidió un referéndum y elecciones en Ucrania antes de cualquier acuerdo. Merz le preguntó cuántos soldados piensa sacrificar; Macron dijo que para acabar con las sanciones basta con terminar la guerra, y Burnham habló de «invasión ilegal». Zelenski no fue invitado.</p>
+<div class="art"><img src="https://www.infobae.com/resizer/v2/VSUHPQLLCZBK3J34PORSID4RYQ.JPG?auth=93fbf051bf5fd84b27cc7afb36d1d4bf31a46a8061f6e495546f5d43d372494c&amp;smart=true&amp;width=1200&amp;height=630&amp;quality=85" alt="Cumbre del G20 en Doral" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+<p>Trump anunció tres treguas, que confirman Kiev y Moscú: del 24 al 26 de diciembre, del 31 al 2 de enero y del 6 al 8 de enero. Habrá además un canje de 1.702 prisioneros por bando, aún sin fecha. Los detalles se cerrarán por canales militares. La cumbre termina hoy.</p><span class="via">Vía RPP · Infobae</span></div>
+<div class="sp-r"><h2>España</h2>
+<div class="item"><span class="n">01 · Traspaso</span><h3>Una comisión, y Vox dentro</h3><p>Sánchez y Feijóo hablaron dos horas en La Moncloa y crearon un equipo con Bolaños y Rubio, por el Gobierno, y Varela y Ezcurra, por el PP. Feijóo pidió no aprobar indultos; Sánchez atenderá sus peticiones «dentro de la legalidad».</p><span class="via">Vía El Español · Diario de Pontevedra</span></div>
+
+<div class="item"><span class="n">02 · Cataluña</span><h3>Adiós a Pasqual Maragall</h3><p>El alcalde de los Juegos del 92 y primer socialista al frente de la Generalitat murió el domingo 13, a los 85 años, con alzhéimer. Cuatro días de luto y capilla ardiente mañana, de 9:00 a 21:00.</p><span class="via">Vía El Español · EFE</span></div>
+
+<div class="art"><img src="https://s3.elespanol.com/k/imgp/cms/elespanol/11423355.jpg?p=f:jpeg/c:2127:1197:nowe:0:26/w:1706/h:960&amp;h=7dUGifhV" alt="Pasqual Maragall" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><hr><h2>Mundo</h2>
+<div class="item"><span class="n">03 · China</span><h3>Un terremoto deja 62 muertos</h3><p>Un seísmo de magnitud 5,8 sacudió Gansu el lunes 14 de madrugada. Hay 129 heridos, según un balance provisional, y daños también en la vecina región de Ningxia.</p><span class="via">Vía Infobae</span></div>
+
+<div class="item"><span class="n">04 · Israel</span><h3>Comisión sobre el 7 de octubre</h3><p>El Gobierno de Eisenkot, recién investido, aprueba la investigación estatal a la que se oponía Netanyahu, hoy líder de la oposición.</p><span class="via">Vía AFP / Infobae</span></div>
+
+</div>
+<span class="pnum l on">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 9: Curiosidades" aria-hidden="true">
+<div class="t1 cu">
+<div class="nw-head"><h1 class="h-page">Curiosidades</h1><div class="chips"><span class="chip">Ciencia</span><span class="chip">Historia</span><span class="chip">Naturaleza</span></div></div><div class="dbl"></div><div class="cu-grid">
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/eAQj0Fkcntqg2W1la-Naozk1z5w=/fit-in/1600x0/filters:focal(750x500:751x501)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/1e/11/1e116f47-31aa-41a1-9f88-2aff7b3b9379/bones.jpg" alt="Cráneos hallados en Cartagena" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">01</b> Arqueología</span><h3>390 cráneos bajo un anfiteatro</h3><p>En Cartagena, una fosa de unos 5 por 4 metros guardaba al menos 390 cráneos humanos y 22 de caballo. Podrían ser víctimas de la toma de la ciudad por Escipión el Africano, en el 209 a. C.</p><span class="via">Vía Smithsonian Magazine</span></div>
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/r1VPZA_vRIjMBkigczPp7R4myTo=/fit-in/1600x0/filters:focal(2016x1517:2017x1518)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/7a/81/7a81e4df-9726-4e60-9eb5-6c05591c9dbf/campisano_265.jpeg" alt="Excavación en Afar, Etiopía" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">02</b> Evolución</span><h3>El primer despiece de un elefante</h3><p>En Etiopía, un elefante extinto de unas diez toneladas apareció junto a 513 lascas de piedra y una costilla con cortes. Tiene 2,6 millones de años: es la prueba más antigua conocida.</p><span class="via">Vía Smithsonian Magazine</span></div>
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/Ky53fMcoVtx5nd8dmntdqJ-tlYE=/fit-in/1600x0/filters:focal(570x326:571x327)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/b2/f3/b2f32c18-77a6-4795-9d7c-aff73a2e9297/1123_wasp1.jpg" alt="Avispa de papel" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">03</b> Naturaleza</span><h3>Avispas que reconocen caras</h3><p>Con electrodos en 31 avispas de papel, un estudio halló neuronas que se activan al ver de frente la cara de otra avispa, no de perfil ni de una mosca. Recuerda a lo que hace nuestro cerebro.</p><span class="via">Vía Smithsonian Magazine</span></div>
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/x5cdatDrWm9cNikjJb0522AuNww=/fit-in/1600x0/filters:focal(778x459:779x460)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/3c/e7/3ce713f7-cd09-49db-a6f5-40d87c37a3d9/screenshot_2026-12-09_at_124740pm.png" alt="Neil, el elefante marino" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">04</b> Animales</span><h3>Un plan de 27 páginas para Neil</h3><p>Este elefante marino de más de 900 kilos se tumba en las calles de Tasmania, muerde conos y embiste coches. El gobierno ha publicado un manual para convivir con él, juguetes incluidos.</p><span class="via">Vía Smithsonian Magazine</span></div>
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/G2HREm7YmmSBZ5hX3mAxH2ndqRs=/fit-in/1600x0/filters:focal(2696x1797:2697x1798)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/cc/bf/ccbfa0d4-1656-4039-b7e2-f646927957d8/gettyimages-2305432368.jpg" alt="Santa Sofía, Estambul" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">05</b> Historia</span><h3>El laberinto bajo Santa Sofía</h3><p>Tras retirar 3.000 toneladas de escombros han salido a la luz seis cámaras y nueve túneles bajo el templo de Estambul. El mayor mide unos 180 metros y quizá llevaba a una calzada del siglo V.</p><span class="via">Vía Smithsonian Magazine</span></div>
+<div class="stack"><div class="art"><img src="https://th-thumbnailer.cdn-si-edu.com/_f9JJ0paJO4XYY1PYw3abCzkakI=/fit-in/1600x0/filters:focal(1080x802:1081x803)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/9e/ad/9ead86d2-38a8-4c89-bf7b-9a7d886a6bbc/twincyclones_vir_20261210.jpg" alt="Ciclones Bertrand y Kaani" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick"><b class="cu-n">06</b> Meteorología</span><h3>Ciclones gemelos, giro opuesto</h3><p>Bertrand y Kaani giraron a la vez en sentidos contrarios, a unos 1.200 km, uno a cada lado del ecuador. Kaani tocó Maldivas, algo que no hacía un ciclón desde 1878.</p><span class="via">Vía Smithsonian Magazine</span></div>
+</div>
+<span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 10: Más noticias" aria-hidden="true">
+<div class="t1 mn">
+<div class="mn-head"><h1 class="h-page">Más noticias</h1><p>El resto de la actualidad, en una línea.</p></div><div class="dbl"></div><div class="mn-list">
+<div class="mn-row"><span class="kick">Actualidad</span><div><b>Las pensiones subirán un 3,5 % en 2027</b><span>El Consejo de Ministros prevé aprobarlo hoy; las mínimas y el ingreso mínimo vital crecen entre el 8,8 % y el 14,2 %.</span><i>Vía EFE</i></div></div>
+<div class="mn-row"><span class="kick">Actualidad</span><div><b>El BCE decide el jueves 17 sobre los tipos</b><span>Los analistas esperan una subida de un cuarto de punto, hasta el 2,75 %.</span><i>Vía Moncloa.com</i></div></div>
+<div class="mn-row"><span class="kick">Actualidad</span><div><b>Los Goya anuncian hoy sus nominaciones</b><span>«La bola negra», «El ser querido» y «Amarga Navidad» parten como favoritas; la gala es el 6 de febrero en Pamplona.</span><i>Vía EFE</i></div></div>
+<div class="mn-row"><span class="kick">Actualidad</span><div><b>Miquel Roca declara en el caso Andic</b><span>Comparece hoy como testigo en la causa por la muerte del fundador de Mango, que le encargó crear una fundación.</span><i>Vía EFE</i></div></div>
+<div class="mn-row"><span class="kick">Moda</span><div><b>Lefties llegará a Manresa en 2029</b><span>La cadena de Inditex prevé invertir más de 10 millones de euros en la tienda.</span><i>Vía FashionNetwork</i></div></div>
+<div class="mn-row"><span class="kick">Moda</span><div><b>Palace lanza una colección de dardos</b><span>Con la marca Winmau, sale a la venta el viernes 18 en la web y las tiendas de la firma londinense.</span><i>Vía Wisevoter</i></div></div>
+<div class="mn-row"><span class="kick">Tendencias</span><div><b>Qué no queremos que toque la IA</b><span>Anthropic pregunta a 490.074 personas de 180 países: piden que no afecte al empleo, las amistades ni las artes.</span><i>Vía Xataka</i></div></div>
+<div class="mn-row"><span class="kick">Tendencias</span><div><b>Los emoticonos se entienden casi igual</b><span>Un estudio con 270 personas ve diferencias en ;) —sarcasmo para los anglófonos— y que la nariz no aporta nada.</span><i>Vía Xataka</i></div></div>
+<div class="mn-row"><span class="kick">Deporte</span><div><b>El Supremo revisa la condena a Rubiales</b><span>Estudia hoy su recurso contra la multa de 10.800 euros por el beso no consentido a Jenni Hermoso.</span><i>Vía EFE</i></div></div>
+<div class="mn-row"><span class="kick">Deporte</span><div><b>El Betis no pasa del empate</b><span>Firmó un 1‑1 con el Racing y es cuarto con 31 puntos; la Real ganó 2‑0 al Getafe y el Espanyol empató 1‑1 con el Celta.</span><i>Vía La Grada</i></div></div>
+</div>
+<span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 11: Próximamente" aria-hidden="true">
+<div class="t1 bk">
+<div class="bk-top"><div class="bk-block acc"><h1>Próximamente</h1><div class="cal">
+<div><span>Mar 15 dic · 09:00</span><p><b>IPC de noviembre</b><i>INE, Madrid · Actualidad</i></p></div>
+<div><span>Mar 15 dic</span><p><b>Última jornada del G20</b><i>Doral, Miami · Actualidad</i></p></div>
+<div><span>Mar 15 dic · 11:00</span><p><b>Nominaciones a los Goya 2027</b><i>Academia de Cine, Madrid · Actualidad</i></p></div>
+<div><span>Mar 15 dic · 15:00</span><p><b>Balonmano: España-Rumanía</b><i>Europeo femenino, Teledeporte · Deporte</i></p></div>
+<div><span>Mar 15 dic · 21:00</span><p><b>Copa: Zaragoza-Barcelona</b><i>Dieciseisavos, La 1 · Deporte</i></p></div>
+<div><span>Mié 16 dic · 09:00 a 21:00</span><p><b>Capilla ardiente de Pasqual Maragall</b><i>Barcelona · Actualidad</i></p></div>
+<div><span>Mié 16 dic · 21:00</span><p><b>Copa: Arosa-Atlético</b><i>Dieciseisavos, Movistar · Deporte</i></p></div>
+<div><span>Jue 17 dic</span><p><b>Decisión de tipos del BCE</b><i>Banco Central Europeo · Actualidad</i></p></div>
+<div><span>Jue 17 y vie 18 dic</span><p><b>Consejo Europeo</b><i>Bruselas · Actualidad</i></p></div>
+<div><span>Jue 17 dic · 20:45</span><p><b>Real Madrid-Valencia Basket</b><i>Euroliga, Movistar Arena · Deporte</i></p></div>
+<div><span>Jue 17 dic · 21:00</span><p><b>Copa: Real Ávila-Real Madrid</b><i>Dieciseisavos, Movistar · Deporte</i></p></div>
+<div><span>Vie 18 dic · 12:00</span><p><b>Lanzamiento Palace x Winmau</b><i>Web y tiendas de Palace · Moda</i></p></div>
+<div><span>Sáb 19 dic · 21:00</span><p><b>LaLiga: Barcelona-Real Sociedad</b><i>Barcelona · Deporte</i></p></div>
+<div><span>Dom 20 dic · 21:00</span><p><b>LaLiga: Deportivo-Real Madrid</b><i>Riazor, A Coruña · Deporte</i></p></div>
+<div><span>Mar 22 dic</span><p><b>El PSOE elige portavoces en las Cortes</b><i>Reunión de la gestora · Actualidad</i></p></div>
+<div><span>Mar 22 dic</span><p><b>Sorteo de la Lotería de Navidad</b><i>Madrid · Actualidad</i></p></div>
+</div><p class="bk-note">Horas peninsulares de España. Cada noticia de Al Día es un resumen escrito para esta edición, con sus fuentes citadas; las imágenes pertenecen a los medios enlazados.</p></div><div class="bk-strip"></div></div>
+<div class="art bk-art" role="img" aria-label="Ilustración: un cine al atardecer con un rótulo que dice Nos vemos el jueves">
+    <svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#D9E1F4"/><rect y="150" width="800" height="120" fill="#B3C2E6"/><rect y="270" width="800" height="210" fill="#6F8BCB"/>
+      <circle cx="640" cy="230" r="70" fill="#FAFBFE"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#1D2F62"/>
+      <rect x="250" y="150" width="300" height="330" fill="#2B4488" stroke="#141A2C" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#141A2C"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FAFBFE" stroke="#141A2C" stroke-width="6"/>
+      <g fill="#6F8BCB"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="26" fill="#141A2C">NOS VEMOS EL JUEVES</text>
+      <g fill="#141A2C"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#6F8BCB" stroke="#141A2C" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#141A2C"/>
+    </svg>
+  </div>
+
+</div>
+</section>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7‑7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="Todas las páginas" title="Todas las páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Reproducción automática" aria-pressed="false" title="Reproducción automática"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="Primera página" title="Primera página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Página actual: escribe un número y pulsa Intro"><span id="total">/ 11</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6‑6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Última página" title="Última página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6‑7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Cambiar a página única" title="Página única / doble"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">Todas las páginas</h2><button type="button" class="close" id="thumbsClose">Cerrar</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Portada', 'Sumario', 'En un minuto', 'Moda', 'Tendencias', 'Deporte', 'Comunicación', 'Actualidad', 'Curiosidades', 'Más noticias', 'Próximamente'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('aldia-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Cambiar a página única' : 'Cambiar a página doble');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('aldia-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Página ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
