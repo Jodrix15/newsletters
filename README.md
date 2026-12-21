@@ -12,7 +12,7 @@ Archivo web de mis newsletters, publicado con GitHub Pages.
 
 | Newsletter | Qué es | Archivo |
 |---|---|---|
-| Al Día | Actualidad, moda, tendencias, deporte, comunicación y curiosidades, los martes y jueves | [al-dia/](https://jodrix15.github.io/newsletters/al-dia/) |
+| Al Día | Actualidad, moda, tendencias, deporte, comunicación y curiosidades, los jueves | [al-dia/](https://jodrix15.github.io/newsletters/al-dia/) |
 | Hobby Fiction | Edición semanal | [hobby-fiction/](https://jodrix15.github.io/newsletters/hobby-fiction/) |
 
 ## Estructura
