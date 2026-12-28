@@ -1,0 +1,953 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hobby Fiction #11 · 28 December 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #1F1310;
+  --desk-raised: #2F1D18;
+  --desk-line: #4C2F27;
+  --paper: #FCEBE4;
+  --ink: #2C1611;
+  --accent: #F28C6A;
+  --muted: #CB9C8B;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(43, 27, 18, 0.28), rgba(43, 27, 18, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(43, 27, 18, 0.28), rgba(43, 27, 18, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(30, 20, 13, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Template 1: white pages, one warm accent (terracotta, saturation close to the reference teal), Playfair display + Figtree body */
+.t1 {
+  --acc: #B44E2E; --tint: #FBDDD2; --tint2: #F2BBA7; --paper: #FFFAF8; --ink: #2C1611; --soft: #5E3B31; --mute: #976350; --on: #FFF8F5; --on-soft: #FAD5C8; --gold: #D9902B;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #F2B5B8 0deg 9deg, #FBE2E3 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #C9575E; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #3A1618; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(255, 248, 241, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(255, 248, 241, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+/* Longer agenda */
+.t1.bk .bk-top { height: 770px; }
+.t1.bk .cal div { padding: 2px 0; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
+
+<header class="mast">
+  <div><b>Hobby Fiction</b> <span>Issue #11 · 28 Dec 2026</span></div>
+  <span id="label">Cover</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+<section class="page" aria-label="Page 1: Cover" aria-hidden="true">
+<div class="t1 cv">
+  <div class="cv-top"><span>Issue #11 · Weekly</span><span>28 December 2026</span></div>
+  <div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Hobby Fiction</div><div class="dbl"></div></div>
+  <div class="art cv-art"><img src="https://www.videogameschronicle.com/files/2026/12/zelda-movie-1.jpg" alt="The Legend of Zelda movie" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  <div class="cv-foot">
+    <div class="cv-box acc"><b>28</b>stories this week: animation, series, film, music, games and books</div>
+    <div class="cv-head">
+      <h2>Hyrule comes to life on screen</h2>
+      <p>Nintendo unveils the first trailer for the live-action Zelda film. Plus Doomsday passes $1.5 billion, Jumanji sets a Christmas record, Harry Potter conquers Christmas Day in the UK and Black Clover announces its final season.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" aria-label="Page 2: Contents" aria-hidden="true">
+<div class="t1 tc">
+  <div class="tc-l">
+    <h1>Contents</h1>
+    <div class="dbl"></div>
+    <nav class="toc" aria-label="Contents">
+      <a href="#p3" data-goto="2"><span class="t">The week in a minute</span><span class="s">Top 3 and what's coming</span><span class="ln">/ 03</span></a>
+      <a href="#p4" data-goto="3"><span class="t">Animation</span><span class="s">Black Clover's finale, Disney's Oswald, Blue Box</span><span class="ln">/ 04</span></a>
+      <a href="#p5" data-goto="4"><span class="t">Series</span><span class="s">Apple's cancellations, Bridgerton, Einstein</span><span class="ln">/ 05</span></a>
+      <a href="#p6" data-goto="5"><span class="t">Film</span><span class="s">A Christmas box office, Clint Eastwood, Spain</span><span class="ln">/ 06</span></a>
+      <a href="#p7" data-goto="6"><span class="t">Music</span><span class="s">Last Christmas, Rosalía, game music in Barcelona</span><span class="ln">/ 07</span></a>
+      <a href="#p8" data-goto="7"><span class="t">Video games</span><span class="s">The Zelda trailer, 163 million copies, Inazuma</span><span class="ln">/ 08</span></a>
+      <a href="#p9" data-goto="8"><span class="t">Books</span><span class="s">Dungeon Crawler Carl, Harry Potter on screen</span><span class="ln">/ 09</span></a>
+      <a href="#p10" data-goto="9"><span class="t">More news</span><span class="s">The rest of the week in one line each</span><span class="ln">/ 10</span></a>
+      <a href="#p11" data-goto="10"><span class="t">Coming up</span><span class="s">Releases in Spain, 28 December – 3 January</span><span class="ln">/ 11</span></a>
+    </nav>
+  </div>
+  <div class="tc-r acc" aria-hidden="true">
+    <div class="tc-img"><img src="contents.webp" alt=""></div>
+  </div>
+  <span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 3: The week in a minute" aria-hidden="true">
+<div class="t1 wm">
+  <h1>The week in a minute</h1>
+  <div class="box acc"><p>Nintendo finally showed Hyrule in live action: the first Zelda trailer came with a full cast and an April 2027 release. Avengers: Doomsday held the Christmas weekend and passed $1.5 billion worldwide, while Jumanji: Open World set a Christmas Day record. HBO's Harry Potter became the first streaming show in the UK's Christmas Day top 10, Black Clover confirmed its final season and Wham! took the UK Christmas No. 1 for a record third time.</p></div>
+  <div class="zz">
+    <div class="stack">
+      <h3>Don't miss</h3>
+      <ol class="top3">
+        <li><b>The Legend of Zelda</b> shows its first trailer; it opens in Spain on 30 April 2027. <span class="via">p. 08</span></li>
+        <li><b>Avengers: Doomsday</b> makes $118 million over Christmas and $1.54 billion worldwide. <span class="via">p. 06</span></li>
+        <li><b>Harry Potter</b> draws 2.7 million UK viewers on Christmas Day. <span class="via">p. 09</span></li>
+      </ol>
+    </div>
+    <div class="art"><img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/harry-potter-9-1-1.jpg?w=1600&amp;h=900&amp;fit=crop" alt="Harry Potter" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://static.animecorner.me/2026/12/1798296511-7d31f7d7f91911ed3a1131baac5fc5de.jpeg" alt="Black Clover" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <h3>Next week</h3>
+      <p>New Year's Day is release day in Spanish cinemas: The Angry Birds Movie 3, Perfectos conocidos, Pinocchio: Unstrung and November 1963 all open on Friday 1 January. HBO's Harry Potter continues with episode 3 on 3 January.</p>
+      <p>Full dates are on the back page.</p>
+    </div>
+  </div>
+  <div class="box acc"><p>Every story here is summarised in our own words from outlets such as VGC, Nintendo Life, Gematsu, Anime Corner, Animation Magazine, TVLine, TheWrap, Collider, Variety, AP, Euronews, Espinof and SensaCine, plus official sites, and each one names its source.</p></div>
+  <span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 4: Animation" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Animation</h1><div class="chips"><span class="chip">Anime</span><span class="chip">Disney</span><span class="chip">New seasons</span></div></div>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Anime · Announced 26 December</span>
+      <h2 class="tag">Black Clover heads for its final season</h2>
+      <p>Right after season 2 ended with episode 13 on 26 December, Black Clover confirmed that its Final Season is in production, teasing the start of the last battle under the tagline "Prepare yourself to become the strongest." The teaser visual shows Asta in the judo uniform and hakama he trains in during the manga's Land of the Sun arc, and Toshiyuki Morikawa, Julius Novachrono since the first series, voices Lucius Zogratis.</p>
+      <p>There is no date, staff or platform yet. Season 2, made by Studio Pierrot and streamed worldwide on Crunchyroll from 3 October, adapted the manga up to chapter 333. Yuki Tabata's manga ended on 1 May 2026 after more than 11 years; the original anime ran for 170 episodes between 2017 and 2021.</p>
+      <span class="via">Via Anime Corner</span>
+    </div>
+    <div class="art"><img src="https://static.animecorner.me/2026/12/1798296511-7d31f7d7f91911ed3a1131baac5fc5de.jpeg" alt="Black Clover Final Season" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://www.animationmagazine.net/wordpress/wp-content/uploads/Oswaldmain.png" alt="Disney's Oswald" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Disney+ · 17 February</span>
+      <h2 class="tag">Oswald returns to Disney</h2>
+      <p>Jon Favreau's three-episode hybrid series mixes live action and animation. An earthquake frees the 1927 rabbit, and a schoolboy and his friends help him adjust to today's world. Kathryn Hahn and Albert Brooks star.</p>
+      <span class="via">Via Animation Magazine</span>
+    </div>
+    <div class="stack">
+      <span class="kick">Anime · 27 December</span>
+      <h2 class="tag">Blue Box gets a season 3</h2>
+      <p>Announced after the season 2 finale with a trailer and new cast. Netflix streams all 37 episodes so far; Kouji Miura's manga ended in July with 28 volumes.</p>
+      <span class="via">Via Anime Corner</span>
+    </div>
+    <div class="art"><img src="https://static.animecorner.me/2026/12/1798359058-238c6fc05817bded1771e70ec36ac42e-1024x576.png" alt="Blue Box" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 5: Series" aria-hidden="true">
+<div class="t1">
+  <div class="hl-band acc"><h1>Series</h1></div>
+  <div class="hl-body">
+    <div class="art hl-hero"><img src="https://www.tvline.com/img/gallery/star-city-renewed-or-canceled/l-intro-1792695685.jpg" alt="Star City" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="hl-lead">
+      <div class="stack"><span class="kick">Apple TV · 24 December</span><h2>Apple TV clears out four series</h2></div>
+      <div class="stack"><p>Apple TV cancelled four shows on Christmas Eve. Star City, the For All Mankind spin-off, ends after one season, so its 10 July finale becomes the series finale. Sugar, with Colin Farrell, ends after its second season; Brothers, with Matthew McConaughey and Woody Harrelson, after one; and Dark Matter, with Joel Edgerton and Jennifer Connelly, after two.</p><p>Deadline, which broke the news, adds that Bad Sisters, Loot, Invasion, Prime Target and Pachinko have no plans to return, which Apple has not confirmed. For All Mankind still has its sixth and final season to come, with no date yet.</p><span class="via">Via TVLine</span></div>
+    </div>
+    <div class="cols3">
+      <div class="stack">
+        <div class="art"><img src="https://www.thewrap.com/wp-content/uploads/2026/12/Untitled-Design-2026-12-22T103753.290.jpg" alt="Bridgerton" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Netflix · 13 May 2027</span>
+        <h3>Bridgerton drops in one go</h3>
+        <p>All eight episodes of season 5, centred on Francesca, arrive on the same day; the teaser landed on Christmas morning.</p>
+        <span class="via">Via TheWrap</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/einstein-2.jpg?w=1600&amp;h=900&amp;fit=crop" alt="Einstein" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">CBS · 12 February</span>
+        <h3>Einstein gets a date</h3>
+        <p>Matthew Gray Gubler leads 13 episodes of the crime show from Monk's Andy Breckman, with Tony Shalhoub recurring.</p>
+        <span class="via">Via Collider</span>
+      </div>
+      <div class="stack">
+        <div class="art"><img src="https://www.tvline.com/img/gallery/netflix-officially-cancels-xo-kitty-after-3-seasons-which-other-series-isnt-returning/l-intro-1798136156.jpg" alt="XO, Kitty" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+        <span class="kick">Netflix · Cancelled</span>
+        <h3>XO, Kitty ends</h3>
+        <p>The To All the Boys spin-off stops after three seasons, and Man on Fire won't return after one.</p>
+        <span class="via">Via TVLine</span>
+      </div>
+    </div>
+  </div>
+  <span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 6: Film" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">Film</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">Box office · 25–27 December</span>
+      <h2>Doomsday rules Christmas</h2>
+      <p>Avengers: Doomsday stayed at No. 1 in North America with $118 million over the Christmas weekend, including $38.6 million on Christmas Day. It now stands at $637 million domestic and $1.54 billion worldwide. Jumanji: Open World opened second with $56 million, after the biggest Christmas Day debut on record ($25.9 million), and $114 million globally.</p>
+      <h3>A busy holiday</h3>
+      <p>Dune: Part Three fell about 50% to $39.3 million, and Robert Eggers' Werwulf opened fourth with $20 million. The weekend made about $275 million, the best Christmas since 2015, and 2026 has passed $10 billion in the US for the first time since the pandemic. Final figures arrive on Monday.</p>
+      <span class="via">Via AP (ClickOnDetroit) · Variety</span>
+    </div>
+    <div class="art"><img src="https://bc.gmg.io/image/upload/c_thumb,q_auto,w_700,f_jpg/media/gmg/C7K6YYTEUZDV7FIRF64E76MVFU.jpg?api_key=clickondetroit_06f87fefb2123598" alt="Avengers: Doomsday" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://images.euronews.com/articles/stories/10/04/56/69/1200x675_cmsv2_f870b3e5-d967-5c6b-9741-c006a3760327-10045669.jpg" alt="Clint Eastwood" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Obituary · 22 December</span>
+      <h3>Clint Eastwood dies at 96</h3>
+      <p>The star of A Fistful of Dollars and Dirty Harry made more than 100 films and won Best Picture and Best Director for Unforgiven and Million Dollar Baby. His last film was Juror #2.</p>
+      <span class="via">Via Euronews</span>
+    </div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://i.blogs.es/8331f3/you-can-see-everything-2026---imdb/840_560.jpeg" alt="Spanish box office" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">Spain · Box office</span>
+      <h3>Vengadores leads in Spain</h3>
+      <p>Doomsday took €9.24 million in its first weekend, €12.69 million in total, and Dune: Parte Tres €2.47 million. La bola negra reached €42.09 million in its 12th week.</p>
+      <span class="via">Via Espinof</span>
+    </div>
+  </div>
+  <span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 7: Music" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Music</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://backstage.officialcharts.com/sites/default/files/2026-12/Wham%20Last%20Christmas%20Number%201%202026%20Andrew%20Ridgeley%20George%20Michael.jpg" alt="Wham! Last Christmas" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">UK charts · 25 December</span>
+      <h2>Last Christmas makes history</h2>
+      <p>Wham!'s Last Christmas is the UK Christmas No. 1 for the third time, after 2023 and 2024, the first recording ever to take the title three times, overtaking Queen's Bohemian Rhapsody. It is the 75th Official Christmas No. 1, with 19.8 million UK streams in the week and 662.7 million in all, more than any other Christmas song in the UK.</p>
+      <p>It is also the song's ninth separate spell at No. 1, a chart record, for a total of 14 weeks at the top. Elton John and CMAT's Step Into Christmas, No. 1 the week before, fell to No. 2. "It is heartwarming to know that Last Christmas is so well loved," said Andrew Ridgeley.</p>
+      <span class="via">Via Official Charts</span>
+    </div>
+  </div>
+  <div class="ex-box acc">
+    <div class="stack">
+      <div class="art"><img src="https://auditoriforum.ccib.es/wp-content/uploads/sites/2/2026/07/videojocs_1080x1080_crop.jpg" alt="Videojuegos en concierto" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <h3>Game music in Barcelona</h3>
+      <p>The Orquestra Simfònica del Vallès played Hades 2, Journey and Undertale at the Fòrum on 22 December.</p>
+      <span class="via">Via Auditori Fòrum CCIB</span>
+    </div>
+    <div class="stack">
+      <div class="art"><img src="https://images.euronews.com/articles/stories/10/04/81/29/1200x675_cmsv2_d384bc61-fb10-5c64-a64d-9b3617d1deb3-10048129.jpg" alt="Rosalía" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+      <h3>Rosalía's Lux on film</h3>
+      <p>Her Miami tour finale is streaming on Amazon Music and Prime Video since 25 December.</p>
+      <span class="via">Via Euronews</span>
+    </div>
+    <div class="stack">
+      <h3>Star Wars at L'Auditori</h3>
+      <p>The Film Symphony Orchestra brings The Music of the Galaxies, 50 years of John Williams' Star Wars, to Barcelona on 8 May 2027 at 19:00, from €39.</p>
+      <span class="via">Via Film Symphony Orchestra</span>
+    </div>
+  </div>
+  <span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 8: Video games" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l acc">
+    <h1>Video games</h1>
+    <span class="kick">Zelda · Movie Direct, 22 December</span>
+    <h2>Hyrule's first trailer</h2>
+    <p>A Nintendo Direct devoted to the live-action Legend of Zelda showed the first trailer, which borrows from several games rather than one, with echoes of Ocarina of Time and Breath of the Wild. Bo Bragason is Zelda, Benjamin Evan Ainsworth is Link and Uli Latukefu is Ganondorf, with Dichen Lachman as Impa and Simon Helberg as Beedle.</p>
+    <div class="art"><img src="https://images.nintendolife.com/d0580f6474755/1280x720.jpg" alt="The Legend of Zelda movie" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <p>Sam Neill, King Rhoam, died in July after filming and Miyamoto paid tribute to him. Wes Ball directs; Nintendo finances over half with Sony, which distributes. It opens in Spain on 30 April 2027.</p>
+    <span class="via">Via VGC · Nintendo Life · Nintendo</span>
+  </div>
+  <div class="sp-r">
+    <h2>Also this week</h2>
+    <div class="item">
+      <span class="n">01 · Zelda · 23 December</span>
+      <h3>Over 163 million Zeldas sold</h3>
+      <p>The figure, since 1986, appears in the synopsis on Sony's official film site. Breath of the Wild alone has sold 34.28 million and Tears of the Kingdom 22.90 million.</p>
+      <span class="via">Via Nintendo Life</span>
+    </div>
+    <hr>
+    <div class="art"><img src="https://images.nintendolife.com/f58b1610acc60/1280x720.jpg" alt="The Legend of Zelda" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="item">
+      <span class="n">02 · Nintendo · 24 December</span>
+      <h3>Nintendo takes over PUX</h3>
+      <p>It raises its stake in the Osaka image-recognition firm to 70% for ¥210 million.</p>
+      <span class="via">Via Nintendo</span>
+    </div>
+    <div class="item">
+      <span class="n">03 · Level-5 · 23 December</span>
+      <h3>Inazuma Eleven RE delayed</h3>
+      <p>The remake, due in 2026, now has no date while Level-5 reviews it.</p>
+      <span class="via">Via Gematsu</span>
+    </div>
+  </div>
+  <span class="pnum l on">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 9: Books" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Books</h1><div class="chips"><span class="chip">Adaptations</span><span class="chip">LitRPG</span><span class="chip">Hogwarts</span></div></div>
+  <div class="rows">
+    <div class="stack">
+      <span class="kick">Universal · Announced 21 December</span>
+      <h2 class="tag">Taika Waititi takes on Dungeon Crawler Carl</h2>
+      <p>Universal has hired Taika Waititi to direct a theatrical film of Matt Dinniman's LitRPG novels about Carl and his cat, Princess Donut, with room for more films. Dinniman, Seth MacFarlane, Erica Huggins, Chris Yost and Waititi produce, and audiobook narrator Jeff Hays, so far the only actor cast, will voice Princess Donut.</p>
+      <p>The film is separate from Peacock's series from MacFarlane's Fuzzy Door, ordered in June with Yost and Eric Heisserer as showrunners and Hays also voicing Donut. The books have sold more than 27.5 million copies in the US and logged over 140 million Audible hours; eight of a planned ten are out.</p>
+      <span class="via">Via Variety</span>
+    </div>
+    <div class="art"><img src="https://images-r2-1.thebrag.com/var/uploads/2026/12/Dungeon-Crawler-Carl-movie-tv-series-910x511.jpg" alt="Dungeon Crawler Carl" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/harry-potter-9-1-1.jpg?w=1600&amp;h=900&amp;fit=crop" alt="Harry Potter" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <span class="kick">HBO · Christmas Day</span>
+      <h2 class="tag">Harry Potter wins Christmas</h2>
+      <p>Episode 1 of HBO's adaptation drew 2.7 million UK viewers on 25 December, eighth on the day and the first streaming-only show in the Christmas top 10. Episode 3 follows on 3 January and the finale on 7 February.</p>
+      <span class="via">Via Collider</span>
+    </div>
+  </div>
+  <span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 10: More news" aria-hidden="true">
+<div class="t1 mn">
+  <div class="mn-head"><h1 class="h-page">More news</h1><p>The rest of the week in one line each.</p></div>
+  <div class="dbl"></div>
+  <div class="mn-list">
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Reincarnated as a Sword season 3</b><span>Announced after the season 2 finale with a new visual of Fran and Teacher; no date yet.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Firefly Wedding season 2 in 2027</b><span>The Noitamina romance returns after season 1 ended on 25 December.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Animation</span><div><b>A Cosmic Princess Kaguya! spin-off</b><span>Cho Kaguya Meshi!, a food comedy set ten years after the Netflix film, gets an anime.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Animation</span><div><b>Millennium Family arrives in April</b><span>The first trailer for PartsCraft's series about seven immortal siblings is out.</span><i>Via Anime Corner</i></div></div>
+      <div class="mn-row"><span class="kick">Film</span><div><b>Mr. Irrelevant wins audiences</b><span>David Corenswet's NFL drama earned an A CinemaScore and $9.5 million.</span><i>Via AP (ClickOnDetroit)</i></div></div>
+      <div class="mn-row"><span class="kick">Film</span><div><b>Artificial starts strong</b><span>Guadagnino's OpenAI film made $456,000 in five cinemas; it expands on 8 January.</span><i>Via AP (ClickOnDetroit)</i></div></div>
+      <div class="mn-row"><span class="kick">Music</span><div><b>Clair Obscur in Barcelona</b><span>Tickets for A Painted Symphony at the Palau Sant Jordi on 23 March 2027 cost €33–95.</span><i>Via Doctor Music</i></div></div>
+      <div class="mn-row"><span class="kick">Video games</span><div><b>Pokémon Pokopia 3.0.1</b><span>The 22 December patch fixes three bugs from the Dazzling Decoration update.</span><i>Via Nintendo Life</i></div></div>
+  </div>
+  <span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Page 11: Coming up" aria-hidden="true">
+<div class="t1 bk">
+  <div class="bk-top">
+    <div class="bk-block acc">
+      <h1>Coming up</h1>
+      <div class="cal">
+        <div><span>1 Jan</span><p><b>Angry Birds 3: La película (The Angry Birds Movie 3)</b><i>Cinemas in Spain · Animated film</i></p></div>
+        <div><span>1 Jan</span><p><b>Perfectos conocidos</b><i>Cinemas in Spain · Film</i></p></div>
+        <div><span>1 Jan</span><p><b>Pinocho desatado (Pinocchio: Unstrung)</b><i>Cinemas in Spain · Film</i></p></div>
+        <div><span>1 Jan</span><p><b>Noviembre 1963 (November 1963)</b><i>Cinemas in Spain · Film</i></p></div>
+      </div>
+      <p class="bk-note">Release dates in Spain, 28 December – 3 January. A quiet holiday week: no anime or game launches confirmed for Spain. Every story in Hobby Fiction is a summary written for this issue, with its sources credited.</p>
+    </div>
+    <div class="bk-strip"></div>
+  </div>
+
+  <div class="art bk-art" role="img" aria-label="Illustration: a cinema at dusk with a marquee reading See you next week">
+<svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#FBDDD2"/><rect y="150" width="800" height="120" fill="#F4B9A3"/><rect y="270" width="800" height="210" fill="#D9704C"/>
+      <circle cx="640" cy="230" r="70" fill="#FFFAF8"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#612A18"/>
+      <rect x="250" y="150" width="300" height="330" fill="#98402A" stroke="#2C1611" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#2C1611"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FFFAF8" stroke="#2C1611" stroke-width="6"/>
+      <g fill="#D9902B"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="32" fill="#2C1611">SEE YOU NEXT WEEK</text>
+      <g fill="#2C1611"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#D9902B" stroke="#2C1611" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#2C1611"/>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+
+
+
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="All pages" title="All pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Autoplay" aria-pressed="false" title="Autoplay"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="First page" title="First page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Current page, type a number and press Enter"><span id="total">/ 11</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Last page" title="Last page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Switch to single page" title="Single / double page"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">All pages</h2><button type="button" class="close" id="thumbsClose">Close</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Cover', 'Contents', 'The week in a minute', 'Animation', 'Series', 'Film', 'Music', 'Video games', 'Books', 'More news', 'Coming up'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('hf-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Switch to single page' : 'Switch to double page');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('hf-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Page ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
