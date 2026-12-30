@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Economía y Finanzas #08 · 30 de diciembre de 2026</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!-- Economía y Finanzas #08. Maquetación basada en la plantilla de revista: páginas de 800x1130 px, visor con página doble/única, zoom, miniaturas y botón PDF. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Playfair+Display:wght@700;800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: magazine reader on a dark desk. Spread (cover alone, then pairs) or single page, scaled to fit; toolbar below. Single deliberate dark look. */
+:root {
+  --desk: #12130A;
+  --desk-raised: #1F2112;
+  --desk-line: #3A3D22;
+  --paper: #F1ECDD;
+  --ink: #2B1B12;
+  --accent: #D8D27A;
+  --muted: #B5B08A;
+  --display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --body: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --t: 0.33s;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--desk);
+  color: var(--paper);
+  font-family: var(--body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+button { font: inherit; }
+
+.mast {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.mast b { font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--accent); }
+.mast span { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mast #label { color: var(--paper); }
+
+.stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+}
+.vp { height: 100%; min-width: 0; display: flex; overflow: hidden; }
+.vp.zoomed { overflow: auto; cursor: grab; }
+.vp.zoomed.grabbing { cursor: grabbing; }
+.book { position: relative; flex: none; margin: auto; cursor: e-resize; }
+.book.left { cursor: w-resize; }
+.vp.zoomed .book { cursor: inherit; }
+.scaler {
+  position: absolute; top: 0; left: 0; height: 1130px;
+  transform-origin: 0 0; perspective: 3200px;
+  transition: transform 0.45s ease;
+}
+.page {
+  position: absolute; top: 0; left: 0; width: 800px; height: 1130px;
+  visibility: hidden; overflow: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.page.slot-r { left: 800px; }
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none; }
+.page.slot-c::after, .page.slot-r::after { left: 0; background: linear-gradient(90deg, rgba(29, 36, 16, 0.28), rgba(29, 36, 16, 0)); }
+.page.slot-l::after { right: 0; background: linear-gradient(270deg, rgba(29, 36, 16, 0.28), rgba(29, 36, 16, 0)); }
+.page.on { visibility: visible; z-index: 2; }
+.page.under { visibility: visible; z-index: 1; }
+.page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { visibility: visible; z-index: 3; }
+.page.fx-out-r { transform-origin: left center; animation: outR var(--t) ease-in forwards; }
+.page.fx-in-l { transform-origin: right center; animation: inL var(--t) ease-out var(--t) both; }
+.page.fx-out-l { transform-origin: right center; animation: outL var(--t) ease-in forwards; }
+.page.fx-in-r { transform-origin: left center; animation: inR var(--t) ease-out var(--t) both; }
+.page.fx-turn { transform-origin: left center; animation: turnOut calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+.page.fx-return { transform-origin: left center; animation: turnIn calc(var(--t) * 2) cubic-bezier(.45, .05, .55, .95) forwards; }
+@keyframes outR { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-90deg); filter: brightness(0.65); } }
+@keyframes inL { from { transform: rotateY(90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes outL { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(90deg); filter: brightness(0.65); } }
+@keyframes inR { from { transform: rotateY(-90deg); filter: brightness(0.65); } to { transform: rotateY(0); filter: brightness(1); } }
+@keyframes turnOut { from { transform: rotateY(0); filter: brightness(1); } to { transform: rotateY(-100deg); filter: brightness(0.6); } }
+@keyframes turnIn { from { transform: rotateY(-100deg); filter: brightness(0.6); } to { transform: rotateY(0); filter: brightness(1); } }
+
+.side {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2px solid var(--desk-line); background: var(--desk-raised); color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.side:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.side:disabled { opacity: 0.25; cursor: default; }
+.side svg { width: 22px; height: 22px; }
+
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  width: 100%; max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid var(--desk-line); padding-top: 8px;
+}
+.tg { display: flex; align-items: center; gap: 4px; }
+.tb {
+  width: 44px; height: 44px; border-radius: 8px; border: 0;
+  background: transparent; color: var(--paper);
+  display: grid; place-items: center; cursor: pointer;
+}
+.tb:hover:not(:disabled) { background: var(--desk-raised); color: var(--accent); }
+.tb:disabled { opacity: 0.3; cursor: default; }
+.tb[aria-pressed="true"] { background: var(--desk-raised); color: var(--accent); }
+.tb svg { width: 20px; height: 20px; }
+.pager { display: flex; align-items: center; gap: 8px; margin-inline: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pager input {
+  width: 64px; height: 34px; box-sizing: border-box; text-align: center;
+  border: 1px solid var(--desk-line); border-radius: 6px;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.zoomval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.thumbs {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(15, 22, 10, 0.97);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;
+}
+.thumbs[hidden] { display: none; }
+.thumbs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.thumbs-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; text-transform: uppercase; color: var(--paper); }
+.thumbs-grid {
+  flex: 1 1 auto; overflow-y: auto; max-width: 1200px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 20px; align-content: start;
+}
+.thumb { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.thumb-box { width: 144px; height: 203px; overflow: hidden; position: relative; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s, transform 0.15s; }
+.thumb:hover .thumb-box { transform: translateY(-3px); }
+.thumb[aria-current="page"] .thumb-box { outline-color: var(--accent); }
+.thumb-page { position: absolute; top: 0; left: 0; width: 800px; height: 1130px; transform: scale(0.18); transform-origin: 0 0; pointer-events: none; }
+.thumb-cap { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+.thumb[aria-current="page"] .thumb-cap { color: var(--accent); }
+.close {
+  height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--desk-line);
+  background: var(--desk-raised); color: var(--paper); cursor: pointer; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.close:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .toolbar { justify-content: center; }
+  .tg-c { order: -1; width: 100%; justify-content: center; }
+  .zoomval { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaler { transition: none; }
+  .page.fx-out-r, .page.fx-in-l, .page.fx-out-l, .page.fx-in-r, .page.fx-turn, .page.fx-return { animation: none; }
+}
+/* Economía y Finanzas: páginas blancas, acento oliva con oro viejo, Playfair Display para titulares y Figtree para el texto */
+.t1 {
+  --acc: #6B6A1E; --tint: #EFEED8; --tint2: #DCDAA8; --paper: #FCFCF5; --ink: #23220A; --soft: #4C4A22; --mute: #77744C; --on: #FAF9EC; --on-soft: #E6E4BF; --gold: #9C7424;
+  width: 800px; height: 1130px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--paper); color: var(--ink);
+  font-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+}
+.t1 * { box-sizing: border-box; }
+.t1 h1, .t1 h2, .t1 h3 { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; margin: 0; color: inherit; text-wrap: balance; }
+.t1 p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
+.t1 ol { margin: 0; }
+.t1 .via { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.t1 .kick { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.t1 .art { position: relative; overflow: hidden; background: var(--tint); }
+.t1 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t1 .acc { background: var(--acc); color: var(--on); }
+.t1 .acc p { color: var(--on); }
+.t1 .acc .via, .t1 .acc .kick { color: var(--on-soft); }
+.t1 .h-page { font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; }
+.t1 .dbl { height: 7px; border-top: 2px solid var(--acc); border-bottom: 2px solid var(--acc); }
+.t1 .pnum { position: absolute; bottom: 22px; font-size: 12px; letter-spacing: 0.12em; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.t1 .pnum.l { left: 44px; } .t1 .pnum.r { right: 44px; }
+.t1 .pnum.on { color: var(--on-soft); }
+.t1 .tag { display: inline-block; align-self: flex-start; background: var(--acc); color: var(--on); font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 8px 14px; }
+.t1 .stack { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+/* Cover */
+.t1.cv { padding: 40px 44px 44px; display: flex; flex-direction: column; gap: 18px; }
+.cv-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-mast { display: flex; flex-direction: column; gap: 6px; }
+.cv-band { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 1.1; text-align: center; text-transform: uppercase; letter-spacing: 0.02em; padding: 4px 0 8px; }
+.cv-art { height: 610px; background: repeating-conic-gradient(from 0deg at 50% 46%, #DCD8A8 0deg 9deg, #F4F2DE 9deg 18deg); }
+.cv-foot { display: flex; gap: 28px; align-items: flex-start; }
+.cv-box { flex: 0 0 190px; margin: -132px 0 0 18px; padding: 20px; position: relative; z-index: 1; font-weight: 700; font-size: 15px; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-direction: column; gap: 8px; }
+.cv-box b { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; line-height: 1; letter-spacing: 0; }
+.cv-head { flex: 1; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-head h2 { font-size: 36px; font-weight: 800; text-transform: uppercase; line-height: 1.02; }
+
+/* Contents */
+.t1.tc { display: grid; grid-template-columns: 448px 1fr; }
+.tc-l { padding: 70px 40px 60px 44px; display: flex; flex-direction: column; gap: 26px; }
+.tc-l h1 { font-size: 62px; font-weight: 800; text-transform: uppercase; line-height: 1; }
+.tc-l .dbl { margin-top: -10px; }
+.toc { display: flex; flex-direction: column; gap: 15px; }
+.toc a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+.toc .t { font-size: 19px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.toc .s { font-size: 13px; color: var(--soft); }
+.toc .ln { display: flex; align-items: center; gap: 10px; color: #B98C24; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.toc .ln::before { content: ""; flex: 1; border-bottom: 2px dashed var(--tint2); }
+.toc a:hover .t { color: var(--acc); }
+.tc-r { position: relative; overflow: hidden; }
+.strip { position: absolute; top: -50px; bottom: -50px; left: 62px; right: 62px; background: var(--ink); transform: rotate(-3deg); display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 34px; }
+.strip::before, .strip::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(to bottom, var(--paper) 0 16px, transparent 16px 36px); }
+.strip::before { left: 10px; } .strip::after { right: 10px; }
+.frame { width: 100%; aspect-ratio: 1; background: var(--tint); border-radius: 4px; display: grid; place-items: center; }
+.frame svg { width: 62%; height: 62%; }
+
+/* Week in a minute */
+.t1.wm { padding: 54px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.wm h1 { font-size: 42px; font-weight: 800; text-transform: uppercase; }
+.box { padding: 20px 24px; }
+.box p { font-size: 15.5px; font-weight: 500; line-height: 1.55; }
+.zz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; }
+.zz .art { height: 250px; }
+.zz h3 { font-size: 26px; font-weight: 700; }
+.top3 { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.top3 li::marker { color: var(--acc); font-weight: 700; }
+
+/* Rows (Animation) */
+.t1.nw { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 22px; }
+.nw-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; }
+.chip { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1.5px solid var(--acc); color: var(--acc); padding: 4px 10px; border-radius: 999px; }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 30px; }
+.rows .art { height: 252px; }
+.rows p { font-size: 14px; }
+
+/* Highlights (Series) */
+.hl-band { height: 300px; padding: 46px 44px 0; }
+.hl-band h1 { font-size: 54px; font-weight: 800; }
+.hl-body { position: absolute; top: 130px; left: 44px; right: 44px; bottom: 56px; display: flex; flex-direction: column; gap: 20px; }
+.hl-hero { height: 290px; outline: 6px solid var(--paper); }
+.hl-lead { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; align-items: start; }
+.hl-lead h2 { font-size: 27px; font-weight: 700; line-height: 1.12; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cols3 .art { height: 140px; }
+.cols3 h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.cols3 p { font-size: 13.5px; line-height: 1.5; }
+
+/* Profile (Film) */
+.t1.pf { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.pf-box { padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
+.pf-box h2 { font-size: 30px; font-weight: 800; line-height: 1.08; }
+.pf-box h3 { font-size: 19px; font-weight: 700; margin-top: 6px; }
+.pf-box p { font-size: 14px; }
+.pf-box .art { height: 100%; min-height: 380px; outline: 4px solid var(--on); }
+.pf-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+.pf-row .art { height: 196px; }
+.pf-row h3 { font-size: 23px; font-weight: 700; }
+
+/* Club grid (Music) */
+.t1.ex { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 24px; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.ex-top .art { height: 350px; }
+.ex-top h2 { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.ex-top p { font-size: 14px; }
+.ex-box { padding: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ex-box .art { height: 128px; outline: 3px solid var(--on); outline-offset: -3px; }
+.ex-box h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.ex-box p { font-size: 13.5px; line-height: 1.5; }
+
+/* Split (Video games) */
+.t1.sp { display: grid; grid-template-columns: 350px 1fr; }
+.sp-l { padding: 56px 32px 56px 44px; display: flex; flex-direction: column; gap: 18px; }
+.sp-l h1 { font-size: 52px; font-weight: 800; line-height: 0.98; }
+.sp-l h2 { font-size: 24px; font-weight: 700; line-height: 1.12; }
+.sp-l p { font-size: 14px; }
+.sp-l .art { height: 290px; background: #24230C; }
+.sp-r { padding: 56px 44px 56px 36px; display: flex; flex-direction: column; gap: 16px; }
+.sp-r h2 { font-size: 28px; font-weight: 700; }
+.item { display: flex; flex-direction: column; gap: 5px; }
+.item .n { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; color: var(--acc); }
+.item h3 { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.item p { font-size: 14px; }
+.sp-r hr { border: 0; border-top: 1px solid var(--tint2); margin: 4px 0; width: 100%; }
+.sp-r .art { height: 190px; }
+
+/* Back */
+.t1.bk { display: flex; flex-direction: column; }
+.bk-top { height: 650px; display: flex; flex: none; }
+.bk-block { flex: 0 0 88%; padding: 54px 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.bk-block h1 { font-size: 50px; font-weight: 800; }
+.bk-strip { flex: 0 0 4%; background: var(--tint); }
+.cal { display: flex; flex-direction: column; }
+.cal div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid rgba(248, 250, 238, 0.32); align-items: baseline; }
+.cal div:last-child { border-bottom: 1px solid rgba(248, 250, 238, 0.32); }
+.cal span { font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--on); }
+.cal b { font-weight: 600; font-size: 15px; display: block; }
+.cal i { font-style: normal; font-size: 12.5px; color: var(--on-soft); }
+.bk-note { font-size: 13px !important; line-height: 1.5 !important; color: var(--on-soft) !important; max-width: 520px; }
+.bk-art { flex: 1 1 auto; }
+
+
+
+.t1.mn { padding: 56px 44px 60px; display: flex; flex-direction: column; gap: 18px; }
+.mn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mn-head p { font-size: 15px; }
+.mn-list { display: flex; flex-direction: column; }
+.mn-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; padding: 12px 0; border-bottom: 2px dashed var(--tint2); align-items: baseline; }
+.mn-row > div { display: flex; flex-direction: column; gap: 4px; }
+.mn-row b { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.mn-row div > span { font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.mn-row i { font-style: normal; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--mute); }
+
+
+.tb-pdf { width: auto; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--desk-line); }
+@media print {
+  @page { size: 800px 1130px; margin: 0; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; display: block !important; }
+  .mast, .toolbar, .side, .thumbs { display: none !important; }
+  .stage, .vp { display: block !important; height: auto !important; overflow: visible !important; max-width: none !important; width: 800px !important; margin: 0 !important; }
+  .book { width: 800px !important; height: auto !important; margin: 0 !important; }
+  .scaler { position: static !important; transform: none !important; width: 800px !important; height: auto !important; perspective: none !important; transition: none !important; }
+  .page { position: relative !important; left: 0 !important; top: 0 !important; visibility: visible !important; box-shadow: none !important; animation: none !important; transform: none !important; filter: none !important; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page::after { display: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+
+/* Imágenes de noticias y páginas añadidas */
+.t1 .art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.tc-img { position: absolute; inset: 0; overflow: hidden; z-index: 2; }
+.tc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.t1 .h-sec { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.t1.nw .rows { gap: 22px 30px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1.nw .rows p { font-size: 13.5px; line-height: 1.5; }
+.rows3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 2px solid var(--tint2); padding-top: 20px; }
+.rows3 .art { height: 120px; }
+.rows3 p { font-size: 13px; line-height: 1.5; }
+.t1.cu { padding: 52px 44px 60px; display: flex; flex-direction: column; gap: 20px; }
+.cu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
+.cu-grid .art { height: 150px; }
+.cu-grid h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.cu-grid p { font-size: 13.5px; line-height: 1.5; }
+.cu-n { font-family: 'Playfair Display', Georgia, serif; font-size: 15px; margin-right: 6px; color: var(--acc); }
+.t1.pf .pf-row .art { height: 168px; }
+.t1.bk .bk-top { height: 890px; }
+.t1.bk .bk-block { gap: 18px; padding-top: 50px; }
+.t1.bk .cal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; border-bottom: 1px solid rgba(248, 250, 238, 0.32); }
+.t1.bk .cal div { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 9px 0; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .cal p { margin: 0; }
+.t1.bk .cal span { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-soft); }
+.t1.bk .cal b { font-size: 14.5px; line-height: 1.35; }
+.t1.nw { gap: 18px; }
+.t1.nw .rows .art-main { height: 180px; }
+.rows3 { padding-top: 16px; }
+.rows3 .art { height: 104px; }
+.t1 .hl-hero { flex: none; height: 180px; }
+.t1 .hl-lead, .t1 .hl-body .cols3 { flex: none; }
+.t1 .hl-lead { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.t1 .hl-lead p { font-size: 13.5px; line-height: 1.5; }
+.t1 .hl-body .cols3 .art { height: 112px; }
+.t1 .hl-body .cols3 p { font-size: 13px; }
+.t1.pf { gap: 20px; }
+.t1 .pf-box { grid-template-columns: minmax(0, 1fr) 230px; padding: 24px; }
+.t1 .pf-box p { font-size: 13.5px; line-height: 1.5; }
+.t1 .pf-box .art { min-height: 0; }
+.pf-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pf-cols .art { height: 112px; }
+.pf-cols h3 { font-size: 19px; font-weight: 700; line-height: 1.18; }
+.pf-cols p { font-size: 13px; line-height: 1.5; }
+.t1.ex { gap: 20px; }
+.t1 .ex-top .art { height: 300px; }
+.t1 .ex-top p { font-size: 13.5px; line-height: 1.5; }
+.t1 .ex-box { padding: 24px; }
+.t1 .ex-box .art { height: 100px; }
+.t1 .ex-box p { font-size: 13px; }
+.t1 .sp-r .art { height: 150px; flex: none; }
+.t1 .sp-l .art { height: 230px; flex: none; }
+.t1 .sp-l p, .t1 .sp-r .item p { font-size: 13.5px; line-height: 1.5; }
+.t1.mn { gap: 14px; padding-top: 50px; }
+.t1 .mn-row { padding: 9px 0; grid-template-columns: 104px minmax(0, 1fr); }
+.t1 .mn-row b { font-size: 17.5px; }
+.t1 .mn-row div > span { font-size: 13.5px; line-height: 1.42; }
+.t1.nw { gap: 16px; padding-top: 46px; }
+.t1.nw .rows .art-main { height: 210px; }
+.t1 .rows3 .art { height: 78px; }
+.t1 .rows3 .h-sec, .t1.nw .h-sec { font-size: 19px; }
+.t1 .cu-grid { gap: 22px 24px; }
+.t1 .cu-grid .art { height: 124px; }
+.t1 .mn-row { padding: 7px 0; }
+.t1 .mn-row > div { gap: 3px; }
+.t1 .mn-row b { font-size: 17px; }
+.t1 .hl-hero { height: 150px; }
+.t1.bk .bk-block { gap: 14px; padding-top: 46px; }
+.t1.bk .cal div { padding: 7px 0; }
+.t1.mn .mn-row div > span { line-height: 1.38; }
+
+/* Economía y Finanzas: ajustes de maquetación propios */
+.t1 .cv-band { font-size: 60px; letter-spacing: 0.01em; padding: 10px 0 12px; }
+.t1.tc .tc-l { padding: 56px 36px 56px 44px; gap: 20px; }
+.t1.tc .tc-l h1 { font-size: 60px; }
+.t1.tc .toc { gap: 9px; }
+.t1.tc .toc a { gap: 2px; }
+.t1.tc .toc .t { font-size: 16.5px; }
+.t1.tc .toc .s { font-size: 12.5px; }
+.t1.tc .toc .ln { font-size: 13px; }
+.t1 .note { font-size: 11.5px !important; line-height: 1.45 !important; color: var(--mute) !important; }
+.t1 .acc .note { color: var(--on-soft) !important; }
+.t1 .chg-box { background: var(--tint); padding: 16px 22px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; align-items: start; border-left: 6px solid var(--gold); }
+.t1 .chg-box h3 { font-size: 21px; font-weight: 700; line-height: 1.15; }
+.t1 .chg-box p { font-size: 13.5px; line-height: 1.5; }
+.qt-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.qt { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.qt caption { text-align: left; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 19px; color: var(--ink); padding-bottom: 8px; }
+.qt th { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); font-weight: 700; text-align: right; padding: 6px 0; border-bottom: 2px solid var(--acc); }
+.qt th:first-child, .qt td:first-child { text-align: left; }
+.qt td { font-size: 14px; padding: 8px 0; border-bottom: 1px dashed var(--tint2); text-align: right; color: var(--ink); }
+.qt td:first-child { font-weight: 600; }
+.qt .up { color: #2E7D3E; font-weight: 700; }
+.qt .dn { color: #A23B2A; font-weight: 700; }
+.qt.sm td { font-size: 13px; padding: 6px 0; }
+.qt.sm td:first-child { font-weight: 600; padding-right: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--tint); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid var(--gold); }
+.tile .k { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--acc); }
+.tile b { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile .c { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .c.up { color: #2E7D3E; } .tile .c.dn { color: #A23B2A; } .tile .c.nd { color: var(--mute); font-size: 12.5px; }
+.tile i { font-style: normal; font-size: 11.5px; color: var(--soft); line-height: 1.35; }
+.t1 .price { padding: 12px 16px; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+.t1 .price b { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; }
+.pf-cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.t1 .pf-cols .kick + h3 { margin-top: 0; }
+.t1.sp .sp-r .qt { margin-bottom: 2px; }
+.t1 .hl-band h1 { font-size: 50px; }
+.t1.ex .ex-box.nart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.t1 .mn-row { grid-template-columns: 126px minmax(0, 1fr); }
+.qt th + th, .qt td + td { padding-left: 10px; }
+.t1.sp .sp-l .art { height: 170px; }
+.t1.sp .sp-r .art { height: 130px; }
+.t1.pf .pf-box h2 { font-size: 28px; }
+.t1.bk .bk-top { height: 720px; }
+.t1.bk .cal { grid-template-columns: minmax(0, 1fr); }
+.t1.bk .cal div { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.t1.bk .cal div:last-child { border-bottom: 0; }
+.t1.bk .bk-top { height: 790px; }
+.t1.ex .ex-box.nart.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div><b>Economía y Finanzas</b> <span>Número 08 · 30 dic 2026</span></div>
+  <span id="label">Portada</span>
+</header>
+
+<main class="stage">
+  <button type="button" class="side" id="prev" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="vp" id="vp">
+    <div class="book" id="book">
+      <div class="scaler" id="scaler">
+<section class="page" aria-label="Página 1: Portada" aria-hidden="true">
+<div class="t1 cv">
+  <div class="cv-top"><span>Número 08 · Del 23 al 29 de diciembre</span><span>30 de diciembre de 2026</span></div>
+  <div class="cv-mast"><div class="dbl"></div><div class="cv-band acc">Economía y Finanzas</div><div class="dbl"></div></div>
+  <div class="art cv-art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-09-23T220223Z_133756511_RC29PNACKYK4_RTRMADP_3_USA-CHINA-1798070894.jpg?resize=1920%2C1440" alt="Banderas de EE. UU. y China" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  <div class="cv-foot">
+    <div class="cv-box acc"><b>39</b>noticias: índices, tecnológicas, macro, geopolítica, materias primas, España y bitcoin</div>
+    <div class="cv-head">
+      <h2>Tregua con China hasta julio, pero la ley de chips entra en vigor sin la firma de Trump</h2>
+      <p>El S&amp;P 500 gana un 1,8 % en una semana corta por Navidad y se da la vuelta tras el ataque de EE. UU. a Cuba. Además: la inflación PCE baja al 3,8 %, el PIB español crece un 0,7 %, el oro va camino de su peor año desde 2013 y Kazajistán empieza a guardar bitcoin minado en el país.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" aria-label="Página 2: Sumario" aria-hidden="true">
+<div class="t1 tc">
+  <div class="tc-l">
+    <h1>Sumario</h1>
+    <div class="dbl"></div>
+    <nav class="toc" aria-label="Sumario">
+      <a href="#p3" data-goto="2"><span class="t">En un minuto</span><span class="s">El resumen, el Top 3 y lo que viene</span><span class="ln">/ 03</span></a>
+      <a href="#p4" data-goto="3"><span class="t">Índices</span><span class="s">Rally navideño corto y dos días en rojo</span><span class="ln">/ 04</span></a>
+      <a href="#p5" data-goto="4"><span class="t">Grandes tecnológicas</span><span class="s">Ley de chips, Alphabet, Anthropic y SpaceX</span><span class="ln">/ 05</span></a>
+      <a href="#p6" data-goto="5"><span class="t">Datos económicos</span><span class="s">PCE, PIB, pedidos y euríbor</span><span class="ln">/ 06</span></a>
+      <a href="#p7" data-goto="6"><span class="t">Internacional</span><span class="s">Tregua con China, Cuba e Irán</span><span class="ln">/ 07</span></a>
+      <a href="#p8" data-goto="7"><span class="t">Materias primas</span><span class="s">El oro, hacia su peor año desde 2013</span><span class="ln">/ 08</span></a>
+      <a href="#p9" data-goto="8"><span class="t">España</span><span class="s">PIB, IBEX, déficit y atención al cliente</span><span class="ln">/ 09</span></a>
+      <a href="#p10" data-goto="9"><span class="t">Bitcoin</span><span class="s">Kazajistán, ETFs y Mt. Gox</span><span class="ln">/ 10</span></a>
+      <a href="#p11" data-goto="10"><span class="t">Tesoreras de bitcoin</span><span class="s">Strategy hace una pausa y Metaplanet aprueba su reducción de capital</span><span class="ln">/ 11</span></a>
+      <a href="#p12" data-goto="11"><span class="t">Guerras y tensiones</span><span class="s">Ormuz, Ucrania, Yemen y Líbano</span><span class="ln">/ 12</span></a>
+      <a href="#p13" data-goto="12"><span class="t">Más noticias</span><span class="s">El resto de la semana, en una línea</span><span class="ln">/ 13</span></a>
+      <a href="#p14" data-goto="13"><span class="t">Próximamente</span><span class="s">La agenda de los próximos siete días</span><span class="ln">/ 14</span></a>
+    </nav>
+  </div>
+  <div class="tc-r acc" aria-hidden="true"><div class="tc-img"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-09-23T220223Z_133756511_RC29PNACKYK4_RTRMADP_3_USA-CHINA-1798070894.jpg?resize=1920%2C1440" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div></div>
+  <span class="pnum l">02</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 3: En un minuto" aria-hidden="true">
+<div class="t1 wm">
+  <h1>En un minuto</h1>
+  <div class="box acc"><p>La semana corta de Navidad tuvo dos caras. Hasta el jueves 24, la prórroga de seis meses de la tregua comercial entre EE. UU. y China sostuvo a las bolsas: el S&amp;P 500 ganó un 1,8 % y el IBEX 35 encadenó seis subidas. Después, Trump dejó que la ley que limita la venta de chips a China entre en vigor sin su firma, dio por muertas las compras agrícolas chinas y atacó instalaciones militares en La Habana; Wall Street cerró en rojo el lunes 28 y el martes 29. En el Golfo siguen los ataques a petroleros, y el oro se encamina a su peor año desde 2013.</p></div>
+  <div class="zz">
+    <div class="stack">
+      <h3>No te lo pierdas</h3>
+      <ol class="top3">
+        <li><b>EE. UU. y China prorrogan su tregua comercial</b> hasta el 10 de julio de 2027. <span class="via">p. 07</span></li>
+        <li><b>La ley de chips entra en vigor el 1 de enero sin la firma de Trump</b> y prohíbe vender a China los Blackwell de Nvidia. <span class="via">p. 05</span></li>
+        <li><b>La inflación PCE baja al 3,8 %</b> y el PIB de EE. UU. crece un 4,3 % en el tercer trimestre. <span class="via">p. 06</span></li>
+      </ol>
+    </div>
+    <div class="art"><img src="https://images.wral.com/9bd339ef-06ae-50c3-8390-1ba94cc33fce?w=1200&amp;h=630&amp;height=630" alt="Donald Trump" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="art"><img src="https://www.timesfreepress.com/wp-content/uploads/2026/12/AP26356191468489.jpg" alt="Compras en un comercio de EE. UU." referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack">
+      <h3>Lo que viene</h3>
+      <p>Hoy, miércoles 30, llegan el IPC adelantado de diciembre en España y, a las 20:00, las actas de la Fed. El jueves 31 la Bolsa española cierra a las 14:00 y el viernes 1 los mercados no abren. El martes 5 de enero se publican el ISM manufacturero, la encuesta JOLTS y el paro registrado en España.</p>
+      <p>Todas las fechas, en la contraportada.</p>
+    </div>
+  </div>
+  <div class="box acc"><p>Cada noticia está resumida con nuestras propias palabras a partir de fuentes como el BEA, la SEC, el INE, la OPEP, AP, Reuters, Europa Press, EFE, Al Jazeera, CoinDesk o The Block, y cada una cita su fuente. Nada de lo publicado es una recomendación de inversión.</p></div>
+  <span class="pnum r">03</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 4: Índices" aria-hidden="true">
+<div class="t1 pf">
+  <div class="nw-head"><h1 class="h-page">Índices</h1><div class="chips"><span class="chip">Bolsa</span><span class="chip">Bonos</span><span class="chip">Cambios</span></div></div>
+  <div class="chg-box">
+    <div class="stack"><span class="kick">Cambios · 23-29 dic</span><h3>Sin altas ni bajas en el S&amp;P 500 ni en el Nasdaq 100</h3></div>
+    <div class="stack"><p>En el periodo no se anunciaron ni se hicieron efectivos cambios en la composición de los dos índices; los últimos, con Anthropic, General Motors y Hilton en el Nasdaq 100 y Cheniere y Roivant en el S&amp;P 500, entraron en vigor el lunes 21. Wall Street cerró antes de hora el jueves 24 y no abrió el viernes 25, día de Navidad, así que el jueves fue la última sesión de la semana.</p><span class="via">Vía Reuters (Spokesman-Review) · AP (KTAR)</span></div>
+  </div>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">Wall Street · Del 23 al 29 de diciembre</span>
+      <h2>Un rally navideño corto y la vuelta atrás tras el ataque a Cuba</h2>
+      <p>El miércoles 23 el S&amp;P 500 subió un 0,8 %, hasta 7.378,44 puntos, pese a que la inflación PCE siguió alta (p. 06). El jueves 24, en media sesión y con la prórroga de la tregua con China recién anunciada (p. 07), ganó otro 0,7 % y cerró en 7.430,93. En la semana sumó un 1,78 % y el Dow Jones, un 1,95 %, aunque el índice de semiconductores de Filadelfia perdió un 4,4 %. Se negociaron 10.420 millones de acciones, frente a una media de 18.600 millones en las últimas 20 sesiones.</p>
+      <p>El lunes 28 el S&amp;P 500 cedió un 0,16 %, hasta 7.418,97, después de que Trump anunciara ataques contra instalaciones militares en La Habana (p. 07); bajaron las navieras de cruceros y las grandes tecnológicas. El martes 29 encadenó su segundo día de pérdidas, un 0,3 %, hasta 7.393,40, y el Nasdaq cedió un 0,6 %. El índice gana un 8 % en 2026, y la rentabilidad del bono a 10 años de EE. UU. sigue por encima del 5 %.</p>
+      <span class="via">Vía Reuters (Spokesman-Review, Virginia Business) · AP (KTAR, KY3, Yahoo Finance)</span>
+    </div>
+    <div class="art"><img src="https://ktar.com/wp-content/uploads/2026/12/Financial_Markets_Wall_Street_49541.jpg" alt="Operadores en Wall Street" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="qt-wrap">
+    <div class="stack">
+      <table class="qt">
+        <caption>Cierre semanal y último dato</caption>
+        <thead><tr><th>Índice</th><th>Jue 24</th><th>Semana</th><th>Último</th></tr></thead>
+        <tbody><tr><td>S&amp;P 500</td><td>7.430,93</td><td class="up">+1,78 %</td><td>7.393,40</td></tr><tr><td>Nasdaq 100</td><td>28.003,51</td><td class="up">+0,6 %</td><td>27.755,77</td></tr><tr><td>MSCI World</td><td>n. d.</td><td class="up">+1,1 %*</td><td>n. d.</td></tr><tr><td>CSI 300</td><td>n. d.</td><td class="dn">−2,2 %**</td><td>n. d.</td></tr></tbody>
+      </table>
+      <p class="note">Frente al viernes 18. Último: martes 29. *Semana hasta el lunes 28, en dólares (MSCI); nivel no disponible. **Semana hasta el viernes 25. Fuentes: Reuters, AP, FRED y MSCI.</p>
+    </div>
+    <div class="stack">
+      <table class="qt">
+        <caption>Bonos a 10 y 30 años</caption>
+        <thead><tr><th>Bono</th><th>Jue 24</th><th>Semana</th><th>Último</th></tr></thead>
+        <tbody><tr><td>EE. UU. 10 años</td><td>5,04 %</td><td class="dn">+6 pb</td><td>5,04 %</td></tr><tr><td>EE. UU. 30 años</td><td>5,43 %</td><td class="dn">+6 pb</td><td>n. d.</td></tr><tr><td>Bund 10 años</td><td>3,24 %*</td><td class="dn">+6 pb</td><td>3,32 %</td></tr><tr><td>Bund 30 años</td><td>3,71 %*</td><td class="dn">+7 pb</td><td>3,79 %</td></tr></tbody>
+      </table>
+      <p class="note">Rojo: sube la rentabilidad. EE. UU.: FRED; último, lunes 28. *Bund (Bundesbank): miércoles 23; último, martes 29. Desde el viernes 18, el Bund sube 14 pb a 10 años y 15 pb a 30.</p>
+    </div>
+  </div>
+  <span class="pnum l">04</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 5: Grandes tecnológicas" aria-hidden="true">
+<div class="t1">
+  <div class="hl-band acc"><h1>Grandes tecnológicas</h1></div>
+  <div class="hl-body">
+    <div class="art hl-hero"><img src="https://images.wral.com/9bd339ef-06ae-50c3-8390-1ba94cc33fce?w=1200&amp;h=630&amp;height=630" alt="Donald Trump" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="hl-lead">
+      <div class="stack"><span class="kick">Nvidia · Ley de chips · 27-28 dic</span><h2>La ley de chips entrará en vigor sin la firma de Trump</h2><span class="via">Ninguna presentó resultados del 23 al 29</span></div>
+      <div class="stack">
+        <p>Trump anunció el domingo 27 en su red social que no firmará la Export Controls Modernization Act of 2026, a la que llamó «ridícula», pero tampoco la vetará, así que se convertirá en ley el 1 de enero. El Congreso la aprobó por unanimidad. Obliga a verificar la ubicación de los chips exportados o a aplicar otras medidas contra su desvío, endurece las multas por violar los controles, exige avisar al Congreso cuando se autorice vender ciertos chips a China y prohíbe vender allí los chips Blackwell de Nvidia.</p>
+        <p>Trump culpó a la ley de que China haya abandonado su compromiso de comprar productos agrícolas estadounidenses, como trigo y soja: «todo eso está MUERTO», escribió. Pekín advirtió de represalias. Es la tercera ley de sus dos mandatos que entra en vigor sin su firma; el jueves había dado a entender que la firmaría. El lunes 28 las grandes tecnológicas bajaron en Wall Street, con Meta un 1,1 % y Alphabet un 0,9 % abajo.</p>
+        <span class="via">Vía AP (WRAL, KY3)</span>
+      </div>
+    </div>
+    <div class="cols3">
+      <div class="stack"><span class="kick">Alphabet · 8-K del 29 dic</span><h3>Un intruso copia código de dos modelos Gemini</h3><p>Alphabet comunicó a la SEC un incidente de ciberseguridad relevante: el 24 y el 25 de diciembre, un atacante entró en un entorno de pruebas aislado en la nube, aprovechando un fallo con la credencial de un empleado, y copió código de Gemini 4 Hydrogen y Gemini 4 Carbon. Google dice que no accedió a datos de clientes, usuarios o entrenamiento ni a otros modelos, y que su actividad es normal.</p><span class="via">Vía Alphabet (SEC)</span></div>
+      <div class="stack"><span class="kick">Anthropic · 24 dic</span><h3>Anthropic marca su máximo desde que cotiza</h3><p>Subió un 2,7 % el jueves 24, después de tocar su nivel más alto desde su salida a bolsa, en una media sesión de poco volumen. Fue uno de los valores que más empujaron al Nasdaq ese día, en su cuarta sesión dentro del Nasdaq 100.</p><span class="via">Vía Reuters (Spokesman-Review)</span></div>
+      <div class="stack"><div class="art"><img src="https://s.yimg.com/lo/mysterio/api/cab588b1d351a45bf92b0492ff44787fb76dd5f9b76713c0b50f46cb9867a29b/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fgadget_review_articles_822%2F67a73e8ae025e4ab7005bdb50a9a1b0c.jpg" alt="SpaceX y Nvidia" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">SpaceX · Nvidia · 23 dic</span><h3>SpaceX gastaría 250.000 millones en chips</h3><p>Según The New York Times, que cita una fuente, SpaceX va camino de gastar unos 250.000 millones de dólares en chips de Nvidia en 2027; ninguna de las dos lo ha confirmado. Su división de IA usa unos 2 millones de chips de Nvidia y alquila capacidad a Anthropic y Google.</p><span class="via">Vía The New York Times (Yahoo Finance)</span></div>
+    </div>
+  </div>
+  <span class="pnum r">05</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 6: Datos económicos" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l">
+    <h1>Datos económicos</h1>
+    <span class="kick">EE. UU. · BEA · 23 dic</span>
+    <h2>La inflación PCE baja al 3,8 % y el PIB crece un 4,3 %</h2>
+    <p>El índice de precios del consumo personal (PCE), la medida de inflación que sigue la Fed, subió un 3,8 % interanual en noviembre, una décima menos que en octubre, y un 0,1 % en el mes. La subyacente, sin energía ni alimentos, se aceleró al 3,4 %, su nivel más alto desde noviembre de 2023, con un avance mensual del 0,2 %, en línea con lo esperado. El gasto de los consumidores creció un 0,4 % y la renta personal, un 0,3 %; la tasa de ahorro bajó al 4,2 %.</p>
+    <p>La tercera estimación confirmó que el PIB creció a un ritmo anualizado del 4,3 % entre julio y septiembre, frente al 2,2 % del segundo trimestre. Tras la subida de diciembre, que dejó los tipos de la Fed en el 4,00-4,25 %, el mercado da una probabilidad del 85 % a otra subida de un cuarto de punto en la reunión del 26 y 27 de enero, según CME FedWatch. Hoy, a las 20:00, se publican las actas de la última reunión.</p>
+    <span class="via">Vía BEA · Reuters (ColoradoBiz, Khaleej Times) · AP (Times Free Press)</span>
+    <div class="art"><img src="https://www.timesfreepress.com/wp-content/uploads/2026/12/AP26356191468489.jpg" alt="Compras en un comercio de EE. UU." referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="sp-r">
+    <h2>Los datos de la semana</h2>
+    <table class="qt sm">
+      <thead><tr><th>Dato</th><th>Public.</th><th>Anterior</th><th>Previsto</th></tr></thead>
+      <tbody><tr><td>PIB EE. UU. 3T, anualizado (3.ª est.)</td><td>4,3 %</td><td>4,3 %</td><td>n. d.</td></tr><tr><td>PCE, interanual (nov)</td><td>3,8 %</td><td>3,9 %</td><td>n. d.</td></tr><tr><td>PCE subyacente, interanual (nov)</td><td>3,4 %</td><td>3,3 %</td><td>n. d.*</td></tr><tr><td>Peticiones de paro EE. UU.</td><td>181.000</td><td>181.000</td><td>190.000</td></tr><tr><td>Bienes duraderos, mes (nov)</td><td>−1,6 %</td><td>+0,1 %</td><td>n. d.</td></tr><tr><td>Bienes de equipo básicos, mes (nov)</td><td>−1,5 %</td><td>+1,1 %</td><td>+0,7 %</td></tr><tr><td>Euríbor 12 meses (29 dic)</td><td>3,373 %</td><td>3,314 %**</td><td>n. d.</td></tr></tbody>
+    </table>
+    <p class="note">*La subida mensual de la subyacente (0,2 %) fue la esperada. **Media de noviembre; la media provisional de diciembre es del 3,333 %. Anterior del PIB: segunda estimación. Fuentes: BEA, Census Bureau, Reuters (ColoradoBiz, GV Wire), AP, Euribor-rates.eu y Euríbor.com.es.</p>
+    <hr>
+    <div class="item"><span class="n">01</span><h3>Los pedidos industriales se frenan</h3><p>Los pedidos de bienes duraderos cayeron un 1,6 % en noviembre y cortaron cinco meses de subidas; sin transporte bajaron un 0,2 %. Los de bienes de equipo básicos, que anticipan la inversión de las empresas, cedieron un 1,5 % cuando se esperaba una subida del 0,7 %.</p><span class="via">Vía Census Bureau · Reuters</span></div>
+    <hr>
+    <div class="item"><span class="n">02</span><h3>El paro semanal sigue en mínimos</h3><p>Las peticiones iniciales de subsidio se quedaron en 181.000 en la semana hasta el 19 de diciembre, por debajo de las 190.000 previstas, y las continuadas bajaron en 19.000, hasta 1,652 millones. No hubo discursos de la Fed ni del BCE que movieran el mercado.</p><span class="via">Vía Reuters (GV Wire) · Reserva Federal</span></div>
+  </div>
+  <span class="pnum l">06</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 7: Internacional" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Internacional</h1>
+  <div class="ex-top">
+    <div class="art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-09-23T220223Z_133756511_RC29PNACKYK4_RTRMADP_3_USA-CHINA-1798070894.jpg?resize=1920%2C1440" alt="Banderas de EE. UU. y China" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack"><span class="kick">EE. UU.-China · 23-28 dic</span><h2>Washington y Pekín prorrogan seis meses su tregua comercial</h2><p>El secretario del Tesoro, Scott Bessent, y el representante comercial, Jamieson Greer, anunciaron el miércoles 23 en un comunicado conjunto que la tregua comercial con China se alarga seis meses: el plazo pasa del 10 de enero al 10 de julio de 2027. El Ministerio de Comercio chino lo confirmó el jueves 24. Con el acuerdo, los aranceles acumulados de EE. UU. a China bajaron del 145 % al 30 % y los de China a EE. UU., del 125 % al 10 %.</p><p>El clima cambió el domingo 27, cuando Trump dejó que la ley de control de exportaciones de chips entre en vigor sin su firma (p. 05) y aseguró que las compras chinas de productos agrícolas estadounidenses, como la soja, están «MUERTAS». El portavoz de Exteriores chino, Guo Jiakun, pidió a EE. UU. que no la aplique y avisó de contramedidas. Las bolsas europeas celebraron la prórroga el jueves 24 (p. 09).</p><span class="via">Vía Al Jazeera · Euronews (AP)</span></div>
+  </div>
+  <div class="ex-box acc nart two">
+    <div class="stack"><span class="kick">EE. UU.-Cuba · 28-29 dic</span><h3>EE. UU. ataca La Habana y Cuba rompe relaciones</h3><p>Trump anunció un ataque contra una instalación militar y un astillero naval en La Habana, con cazas F-35 según Pete Hegseth, para «eliminar» el programa cubano de drones y misiles; ninguno de los dos aportó pruebas. Hubo un herido. Cuba rompió relaciones diplomáticas y pidió sesiones de urgencia de la ONU para el martes 29. Las sanciones de EE. UU. ya bloqueaban casi todo el petróleo que importa la isla.</p><span class="via">Vía Al Jazeera</span></div>
+    <div class="stack"><span class="kick">EE. UU.-Irán · 28 dic</span><h3>Irán rechaza negociar mientras siga el bloqueo</h3><p>El portavoz de Exteriores, Esmaeil Baghaei, dijo que no habrá negociaciones sin levantar las sanciones, terminar el bloqueo naval y acabar la guerra «en todos los frentes». Según Axios, la oferta escrita de JD Vance y Scott Bessent proponía hablar «en días» sin tocar el bloqueo ni las sanciones. Un responsable de seguridad iraní fijó siete condiciones, como liberar activos congelados, para negociar y reabrir Ormuz.</p><span class="via">Vía Reuters (gCaptain)</span></div>
+  </div>
+  <span class="pnum r">07</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 8: Materias primas" aria-hidden="true">
+<div class="t1 nw">
+  <div class="nw-head"><h1 class="h-page">Materias primas</h1><div class="chips"><span class="chip">Oro</span><span class="chip">Plata</span><span class="chip">Petróleo</span></div></div>
+  <div class="tiles"><div class="tile"><span class="k">Oro</span><b>3.635,80 $</b><span class="c dn">−0,6 %</span><i>Contado; 3.592,88 $ el lunes 28</i></div><div class="tile"><span class="k">Plata</span><b>42,50 $</b><span class="c dn">−0,9 %</span><i>Contado; 41,79 $ el lunes 28</i></div><div class="tile"><span class="k">Brent</span><b>90,53 $</b><span class="c up">+0,6 %</span><i>A las 17:24; 89,92 $ el martes 29</i></div><div class="tile"><span class="k">WTI</span><b>80,88 $</b><span class="c dn">−0,5 %</span><i>A las 17:24; 79,81 $ el martes 29</i></div></div>
+  <p class="note">Precios del jueves 24, última sesión de la semana (el 25 no hubo mercado), y variación frente al cierre del viernes 18 (cálculo propio). Oro y plata: último precio de Kitco y Reuters (Kitco). Petróleo: Reuters (Khaleej Times, Kitco), hora de España; no hemos encontrado el cierre del jueves en una fuente fiable.</p>
+  <div class="rows">
+    <div class="stack"><span class="kick">Oro · 24-28 dic</span><h2 class="tag">El oro va camino de su peor año desde 2013</h2><p>El lunes 28 el oro al contado cayó un 1,3 %, hasta 3.592,88 dólares, presionado por la fortaleza del dólar y las apuestas por nuevas subidas de tipos de la Fed. Cede más de un 35 % desde su récord de enero, 5.594,82 dólares, y más de un 15,7 % en el año, la mayor caída anual desde 2013; suma tres semanas seguidas de pérdidas.</p><p>El jueves 24 había subido un 0,3 % con un dólar más débil y la prórroga de la tregua con China. Julius Baer espera 4.300 dólares en tres meses y 4.600 en doce. En el periodo no hubo nuevos datos de compras de bancos centrales: el último del World Gold Council, de octubre, mostró compras netas de 40 toneladas, y el Banco Popular de China publicará sus reservas de diciembre el 7 de enero.</p><span class="via">Vía Reuters (Kitco, Khaleej Times) · World Gold Council</span></div>
+    <div class="stack"><div class="art art-main"><img src="https://images.kitco.com/img/extract_0_0_1279_720,width_1200,enlarge,format_jpeg/icms/a38de551-3f2a-4d0d-b3a0-9fa10f80323c.webp" alt="Lingotes de oro" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div></div>
+  </div>
+  <div class="rows3">
+    <div class="stack"><div class="art"><img src="https://images.kitco.com/img/extract_0_0_1023_576,width_1200,enlarge,format_jpeg/icms/5768df25-c265-4c2d-a489-e51917a45667.jpeg" alt="Plata" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Plata · 24-28 dic</span><h3 class="h-sec">La plata pierde un 0,9 % en la semana</h3><p>Subió un 1,23 % el jueves 24, pero el lunes 28 cedió un 1,6 %. El platino bajó un 0,4 %, hasta 1.374,18 dólares, y el paladio subió un 0,4 %, hasta 933,35.</p><span class="via">Vía Kitco · Reuters (Kitco)</span></div>
+    <div class="stack"><div class="art"><img src="https://images.kitco.com/img/extract_0_0_1279_720,width_1200,enlarge,format_jpeg/icms/a1b24c45-3549-4749-8ff8-49b0b966f967.webp" alt="Petrolero" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">Petróleo · 23-29 dic</span><h3 class="h-sec">El crudo oscila con Irán</h3><p>Bajó el miércoles 23, cuando Trump descartó una acción militar inmediata contra Irán, y el ataque a Cuba solo lo subió un momento. El Brent gana casi un 50 % en 2026 y el WTI, un 40 %.</p><span class="via">Vía Reuters (Khaleej Times, Kitco)</span></div>
+    <div class="stack"><div class="art"><img src="https://imgengine.khaleejtimes.com/khaleejtimes/import/images/e3966385-28bd-4a79-a7e6-07b4b397e840-org.jpg?width=1200&amp;height=630&amp;q=60&amp;format=auto&amp;ogImage=true&amp;mode=crop&amp;rect=0,6,1200,800" alt="Instalación petrolera" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div><span class="kick">OPEP+ · Calendario</span><h3 class="h-sec">La OPEP+ no se reúne hasta junio</h3><p>Su última reunión ministerial, el 29 de noviembre, aplazó las cuotas de 2027 a la del 6 de junio, salvo que el mercado obligue a adelantarla. Según Reuters, los objetivos del primer trimestre no cambian.</p><span class="via">Vía OPEP · Reuters (Kitco)</span></div>
+  </div>
+  <span class="pnum l">08</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 9: España" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">España</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">PIB · INE · 23 dic</span>
+      <h2>La economía española crece un 0,7 % en el tercer trimestre</h2>
+      <p>El PIB avanzó un 0,7 % entre julio y septiembre, igual que en el segundo trimestre y una décima más de lo que adelantó el INE, y un 2,7 % interanual, frente al 2,6 % anterior. La demanda nacional aportó seis décimas al crecimiento trimestral y el sector exterior, una. El consumo de los hogares subió un 0,8 % y el gasto público, un 1,1 %; las exportaciones crecieron un 1,4 % y las importaciones, un 1,2 %.</p>
+      <h3>Menos empleo, más productividad</h3>
+      <p>El empleo equivalente a tiempo completo creció un 1,6 % interanual, frente al 2,3 % del trimestre anterior, y la productividad por puesto, un 1,2 %. El PIB nominal subió un 6,1 % y el deflactor, un 3,3 %. El Gobierno prevé un crecimiento del 2,6 % en 2026; según el Ministerio de Economía, aunque el cuarto trimestre se estancara, el año cerraría cerca del 2,5 %.</p>
+      <span class="via">Vía INE · Europa Press (Forbes España)</span>
+    </div>
+    <div class="art"><img src="https://forbes.es/wp-content/uploads/2026/12/fotonoticia_20261223090021_1920-1200x675.jpg" alt="Economía española" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://d31u1w5651ly23.cloudfront.net/articulos/articulos-1954770.jpg" alt="Bolsa de Madrid" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack"><span class="kick">Bolsa · IBEX 35 · 21-24 dic</span><h3>El IBEX se va de Nochebuena por encima de 19.500</h3><p>Cerró el jueves 24, en media sesión, en 19.532,30 puntos, un 0,35 % más, su sexta subida seguida, que Europa Press vincula a la prórroga de la tregua entre EE. UU. y China. En la semana ganó un 2,78 % (cálculo propio) y en el año, un 12,85 %, solo por detrás del FTSE MIB italiano. Sabadell, Grifols y Santander lideraron las subidas; la prima de riesgo quedó en 57 puntos básicos.</p><span class="via">Vía Europa Press (Forbes España, Valencia Plaza)</span></div>
+  </div>
+  <div class="pf-cols two">
+    <div class="stack"><span class="kick">Cuentas públicas · Hacienda · 23 dic</span><h3>El déficit, en el 0,77 % del PIB hasta octubre</h3><p>Las administraciones acumularon un déficit de 13.724 millones de euros hasta octubre, un 9,1 % más; comunidades y Seguridad Social tuvieron superávit. El Estado elevó su déficit hasta noviembre al 2,27 % del PIB, con ingresos un 8,8 % mayores y gastos un 11,3 % mayores.</p><span class="via">Vía Europa Press (Valencia Plaza)</span></div>
+    <div class="stack"><span class="kick">Consumo · 28 dic</span><h3>En vigor la ley de atención al cliente</h3><p>Desde el lunes 28, las empresas deben ofrecer atención por una persona cuando el cliente lo pida, y la espera media al teléfono debe ser de menos de tres minutos.</p><span class="via">Vía EFE (Infobae)</span></div>
+  </div>
+  <span class="pnum r">09</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 10: Bitcoin" aria-hidden="true">
+<div class="t1 sp">
+  <div class="sp-l">
+    <h1>Bitcoin</h1>
+    <div class="price acc"><b>48.043 $</b> el martes 29 (Cointelegraph) · <b>+5,9 %</b> frente al martes 22 por la mañana. Variación, cálculo propio</div>
+    <span class="kick">Kazajistán · 29 dic</span>
+    <h2>Kazajistán empieza a guardar bitcoin minado en el país</h2>
+    <p>El vice primer ministro Zhaslan Madiyev anunció que parte de los bitcoins del primer proyecto estatal de minería irán a la reserva cripto del país, sin precisar cuántos. Las mineras obtienen contratos eléctricos de hasta diez años a precio limitado y, a cambio, entregan al Estado el 10 % de los activos digitales que les quedan tras cubrir costes. La instalación tiene 90 megavatios de capacidad.</p>
+    <p>En septiembre, Kazajistán destinó 700 millones de dólares a la reserva, de los que había invertido unos 200 millones. En la UE y en España no hubo novedades de MiCA, la CNMV ni la ESMA en el periodo; Binance cierra el jueves 31 las cuentas de sus usuarios en España, Francia, Italia y Polonia por no tener licencia MiCA.</p>
+    <span class="via">Vía CoinDesk · Bitcoin Magazine</span>
+    <div class="art"><img src="https://cdn.sanity.io/images/s3y3vcno/production/54bd04de039305784bf732dce245207bcc75ba21-7008x3942.jpg?auto=format&amp;fit=crop&amp;crop=focalpoint&amp;w=1200&amp;h=675&amp;q=75" alt="Minería de bitcoin" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="sp-r">
+    <h2>La semana del bitcoin</h2>
+    <div class="item"><span class="n">01</span><h3>Vuelve el dinero a los ETFs</h3><p>Los ETFs de bitcoin al contado de EE. UU. captaron 281,7 millones de dólares el jueves 24, su mejor día en más de dos semanas, y cerraron la semana del 21 al 24 con 7,6 millones netos; el lunes 28 sumaron otros 147,9 millones. Aun así, pierden unos 1.550 millones en diciembre y unos 7.400 millones en 2026. El precio tocó 50.681 dólares el día de Navidad en Coinbase.</p><span class="via">Vía Cointelegraph (Farside, SoSoValue)</span></div>
+    <hr>
+    <div class="art"><img src="https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/mt-gox-mark.png" alt="Mt. Gox" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="item"><span class="n">02</span><h3>Mt. Gox mueve 34.358 BTC</h3><p>Unos 1.660 millones de dólares salieron el 27 de diciembre (hora de Nueva York) en dos envíos a carteras nuevas, según Arkham. Pueden seguir siendo del administrador y no consta ninguna venta. El plazo para pagar a los acreedores acaba el 31 de octubre de 2027.</p><span class="via">Vía The Block</span></div>
+    <hr>
+    <div class="item"><span class="n">03</span><h3>La dificultad de minado cae en el año</h3><p>Bajó un 5,94 % el 27 de diciembre, hasta 126,67 billones, y cierra 2026 un 14,6 % por debajo de 2025, su primer descenso anual registrado. La potencia de la red ronda los 961 EH/s.</p><span class="via">Vía Bitcoin Magazine</span></div>
+  </div>
+  <span class="pnum l">10</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 11: Tesoreras de bitcoin" aria-hidden="true">
+<div class="t1 ex">
+  <h1 class="h-page">Tesoreras de bitcoin</h1>
+  <div class="ex-top" style="grid-template-columns: minmax(0, 1fr);">
+    <div class="stack"><span class="kick">Strategy (MSTR) · 8-K del 28 dic</span><h2>Strategy no compra bitcoin y usa 300 millones en sus preferentes</h2><p>Entre el 21 y el 27 de diciembre no compró ni vendió bitcoins, así que su cartera sigue en 855.000 BTC, con un coste total de 64.420 millones de dólares y un precio medio de 75.340 dólares. La semana anterior había comprado 1.500.</p><p>Vendió en el mercado 4.870.765 acciones MSTR por 300 millones de dólares netos: 242,6 millones fueron a recomprar 2.477.886 preferentes STRC y 57,4 millones, a caja. No recompró otras preferentes ni acciones comunes. Su reserva en dólares suma 3.640 millones y la caja, 1.140 millones; le quedan 16.277 millones de capacidad para vender acciones MSTR y 722,5 millones autorizados para recomprar preferentes.</p><span class="via">Vía Strategy (SEC, StockTitan)</span></div>
+  </div>
+  <div class="ex-box acc nart two">
+    <div class="stack"><span class="kick">Metaplanet · Junta del 30 dic</span><h3>Metaplanet aprueba su reducción de capital</h3><p>La junta extraordinaria, repetida hoy en formato virtual tras quedarse sin quórum el 18 de diciembre, aprobó la reducción de capital tal como se propuso: desde el 30 de diciembre, el capital social queda en 1 yen y la reserva de capital, en cero, lo que le da margen para dividendos de preferentes y recompras. No comunicó compras ni ventas de bitcoin del 21 al 29.</p><span class="via">Vía Metaplanet (Bolsa de Tokio)</span></div>
+    <div class="stack"><span class="kick">Metaplanet · 29 dic</span><h3>Una tarjeta Visa que paga en bitcoin</h3><p>Anunció la METAPLANET Card, una tarjeta de crédito Visa en preparación, emitida por Nudge Inc., que dará recompensas en bitcoin; abrió la preinscripción el 29 sin detallar recompensas ni comisiones. Su fondo Metaplanet Ventures invierte además en Nudge. De MARA Holdings no hubo novedades en el periodo.</p><span class="via">Vía Metaplanet (Bolsa de Tokio)</span></div>
+  </div>
+  <span class="pnum r">11</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 12: Guerras y tensiones" aria-hidden="true">
+<div class="t1 pf">
+  <h1 class="h-page">Guerras y tensiones</h1>
+  <div class="pf-box acc">
+    <div class="stack">
+      <span class="kick">EE. UU.-Irán · Ormuz · 24-29 dic</span>
+      <h2>Siguen los ataques a petroleros en Ormuz</h2>
+      <p>El jueves 24 un proyectil alcanzó a un petrolero fondeado a 22 millas náuticas al norte de Sohar (Omán), con varias víctimas, según la agencia marítima británica UKMTO, y un remolcador unido a otro petrolero fue atacado frente a Shinas. El lunes 28, la UKMTO registró otros dos petroleros alcanzados cerca de Kumzar y de Khasab, con un tripulante herido; la armada de la Guardia Revolucionaria dijo que tres petroleros chocaron con minas por usar «rutas no autorizadas».</p>
+      <p>Un ataque con dron contra el Ocean Freedom mató a un marino indio, y el Mando Central de EE. UU. destruyó un dron marino iraní sospechoso de sembrar minas. El martes 29 estalló un proyectil cerca de un petrolero a 42 millas al sur de Al Faw (Irak). Según Bloomberg, los ataques apenas han frenado el paso de crudo por el estrecho. Irán rechaza negociar mientras siga el bloqueo (p. 07).</p>
+      <span class="via">Vía Reuters (Dawn, Express Tribune, Kitco) · Bloomberg (BGOV)</span>
+    </div>
+    <div class="art"><img src="https://i.tribune.com.pk/media/images/hormuz1793900986-0/hormuz1793900986-0-640x480.webp" alt="Estrecho de Ormuz" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+  </div>
+  <div class="pf-row">
+    <div class="art"><img src="https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-23T143737Z_1791635741_RC2MDPAXSRQD_RTRMADP_3_UKRAINE-CRISIS-ATTACK-KYIV-1798090145_b6431b-1798090175.jpg?resize=1200%2C630&amp;quality=80" alt="Kiev tras un ataque" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>
+    <div class="stack"><span class="kick">Ucrania-Rusia · 23-29 dic</span><h3>La tregua de Navidad aguanta casi entera</h3><p>La tregua negociada por EE. UU. duró 48 horas desde la noche del miércoles 23. Zelenski dijo que no hubo ataques rusos con misiles ni grandes ataques con drones, aunque cada parte denunció violaciones. Antes, los ataques rusos mataron al menos a 17 personas y, después, al menos a 13. El Kremlin dice que no se ha hablado de prorrogarla.</p><span class="via">Vía Al Jazeera (AP)</span></div>
+  </div>
+  <div class="pf-cols two">
+    <div class="stack"><span class="kick">Yemen-Arabia Saudí · 24 dic</span><h3>Los hutíes dicen haber atacado Yanbu y Riad</h3><p>Reivindicaron ataques, sin verificar, contra la refinería de Yanbu y una central y una refinería en Riad. Arabia Saudí dijo haber derribado un misil balístico y varios drones; los hutíes hablan de 156 bombardeos saudíes.</p><span class="via">Vía Al Jazeera</span></div>
+    <div class="stack"><span class="kick">Israel-Líbano · 26-27 dic</span><h3>Israel mata al jefe militar de Hezbolá</h3><p>Mohammad Ali Sharaf murió el sábado 26 en un ataque al sur de Beirut, según confirmó Hezbolá. Es el tercer jefe militar del grupo al que Israel ataca. El acuerdo de junio liga la retirada israelí al desarme de Hezbolá, que lo da por «nulo».</p><span class="via">Vía Al Jazeera</span></div>
+  </div>
+  <span class="pnum l">12</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 13: Más noticias" aria-hidden="true">
+<div class="t1 mn">
+  <div class="mn-head"><h1 class="h-page">Más noticias</h1><p>El resto de la semana, en una línea.</p></div>
+  <div class="dbl"></div>
+  <div class="mn-list">
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>Caen las navieras de cruceros</b><span>Norwegian cedió un 3 %, Royal Caribbean un 2,3 % y Carnival un 1,9 % el lunes 28, tras el ataque de EE. UU. a Cuba.</span><i>Vía AP (KY3)</i></div></div>
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>Suben las cadenas de descuento</b><span>Dollar Tree ganó un 4,3 % y Target un 2,7 % el lunes 28, en una jornada de caídas para el S&amp;P 500.</span><i>Vía AP (KY3)</i></div></div>
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>Los chips pierden un 4,4 % en la semana</b><span>El índice de semiconductores de Filadelfia cayó pese a las subidas del S&amp;P 500 hasta el jueves 24.</span><i>Vía Reuters (Spokesman-Review)</i></div></div>
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>China vive su peor semana en dos meses</b><span>Las bolsas chinas cayeron por los nuevos límites de EE. UU. a la venta de chips; el CSI 300 terminó el viernes 25 cerca de mínimos de 18 meses.</span><i>Vía Reuters (Free Malaysia Today)</i></div></div>
+      <div class="mn-row"><span class="kick">Mercados</span><div><b>El VIX, en mínimos de dos meses</b><span>El índice de volatilidad de Wall Street tocó el jueves 24 su nivel más bajo en más de dos meses, en una sesión de poco volumen.</span><i>Vía Reuters (Spokesman-Review)</i></div></div>
+      <div class="mn-row"><span class="kick">Datos</span><div><b>Las ventas de viviendas nuevas, en mínimos desde 2022</b><span>EE. UU. vendió en noviembre 562.000 viviendas nuevas a ritmo anual, un 11,1 % menos, el nivel más bajo desde septiembre de 2022.</span><i>Vía Reuters</i></div></div>
+      <div class="mn-row"><span class="kick">España</span><div><b>Logista, pendiente de Imperial Brands</b><span>El consejo de Imperial dio a entender el jueves 24 que podría apoyar la propuesta de Altria y Japan Tobacco; Logista, participada por Imperial, cayó ese día.</span><i>Vía Europa Press (Forbes España)</i></div></div>
+      <div class="mn-row"><span class="kick">Bitcoin</span><div><b>Ataque a Coinbase el día de Navidad</b><span>Un fallo en el procesamiento de depósitos permitió robar una «pequeña cantidad» de fondos de la empresa; Coinbase dice que los de los clientes no se vieron afectados y que el fallo está corregido.</span><i>Vía Cointelegraph</i></div></div>
+  </div>
+  <span class="pnum r">13</span>
+</div>
+</section>
+
+<section class="page" aria-label="Página 14: Próximamente" aria-hidden="true">
+<div class="t1 bk">
+  <div class="bk-top">
+    <div class="bk-block acc">
+      <h1>Próximamente</h1>
+      <div class="cal">
+        <div><span>Mié 30 dic · 09:00</span><p><b>IPC adelantado de diciembre en España (en noviembre, 4,1 %)</b><i>INE · Datos económicos</i></p></div>
+        <div><span>Mié 30 dic · 20:00</span><p><b>Actas de la reunión de la Fed del 8 y 9 de diciembre</b><i>Reserva Federal · Datos económicos</i></p></div>
+        <div><span>Jue 31 dic · 14:00</span><p><b>Cierre de la Bolsa española en media sesión; Binance cierra las cuentas de sus usuarios en España por no tener licencia MiCA</b><i>BME, Bitcoin Magazine · Mercados y bitcoin</i></p></div>
+        <div><span>Vie 1 ene</span><p><b>Bolsas de España y EE. UU. cerradas; entra en vigor la ley de control de exportación de chips</b><i>BME, AP · Mercados</i></p></div>
+        <div><span>Mar 5 ene · 16:00</span><p><b>ISM manufacturero de diciembre y encuesta JOLTS de empleo de noviembre en EE. UU.</b><i>ISM y BLS · Datos económicos</i></p></div>
+        <div><span>Mar 5 ene</span><p><b>Paro registrado y afiliación a la Seguridad Social de diciembre</b><i>Ministerios de Trabajo e Inclusión · España</i></p></div>
+        <div><span>Más adelante</span><p><b>Empleo de EE. UU. el 8 de enero; la Fed se reúne el 26 y 27; la tregua con China vence el 10 de julio</b><i>Fuera de la semana · Para apuntar</i></p></div>
+      </div>
+      <p class="bk-note">Horas peninsulares de España. Sin resultados de las siete magníficas ni de TSMC, rebalanceos del S&amp;P 500 o el Nasdaq 100 ni citas de Strategy, Metaplanet o MARA en estos días; Tesla no ha fijado la fecha de sus entregas y la OPEP+ no se reúne hasta el 6 de junio. Fuentes: INE, Fed, BME, ISM, BLS, Ministerio de Trabajo, AP, OPEP y Bitcoin Magazine. Cada noticia de Economía y Finanzas es un resumen escrito para esta edición, con sus fuentes citadas, y no constituye una recomendación de inversión; las imágenes pertenecen a los medios enlazados.</p>
+    </div>
+    <div class="bk-strip"></div>
+  </div>
+    <div class="art bk-art" role="img" aria-label="Ilustración: un cine al atardecer con un rótulo que dice Nos vemos el miércoles">
+    <svg viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="800" height="480" fill="#EFEED8"/><rect y="150" width="800" height="120" fill="#DCDAA8"/><rect y="270" width="800" height="210" fill="#6B6A1E"/>
+      <circle cx="640" cy="230" r="70" fill="#FCFCF5"/>
+      <path d="M0 480 V330 H60 V290 H120 V350 H170 V270 H220 V480 Z M580 480 V300 H630 V340 H690 V280 H750 V320 H800 V480 Z" fill="#45440F"/>
+      <rect x="250" y="150" width="300" height="330" fill="#9C7424" stroke="#23220A" stroke-width="6"/>
+      <path d="M240 150 L400 90 L560 150 Z" fill="#23220A"/>
+      <rect x="226" y="210" width="348" height="84" fill="#FCFCF5" stroke="#23220A" stroke-width="6"/>
+      <g fill="#6B6A1E"><circle cx="246" cy="222" r="5"/><circle cx="276" cy="222" r="5"/><circle cx="306" cy="222" r="5"/><circle cx="336" cy="222" r="5"/><circle cx="366" cy="222" r="5"/><circle cx="396" cy="222" r="5"/><circle cx="426" cy="222" r="5"/><circle cx="456" cy="222" r="5"/><circle cx="486" cy="222" r="5"/><circle cx="516" cy="222" r="5"/><circle cx="546" cy="222" r="5"/>
+      <circle cx="246" cy="282" r="5"/><circle cx="276" cy="282" r="5"/><circle cx="306" cy="282" r="5"/><circle cx="336" cy="282" r="5"/><circle cx="366" cy="282" r="5"/><circle cx="396" cy="282" r="5"/><circle cx="426" cy="282" r="5"/><circle cx="456" cy="282" r="5"/><circle cx="486" cy="282" r="5"/><circle cx="516" cy="282" r="5"/><circle cx="546" cy="282" r="5"/></g>
+      <text x="400" y="262" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="20" fill="#23220A">NOS VEMOS EL MIÉRCOLES</text>
+      <g fill="#23220A"><rect x="300" y="350" width="60" height="130"/><rect x="440" y="350" width="60" height="130"/><rect x="370" y="330" width="60" height="150" fill="#6B6A1E" stroke="#23220A" stroke-width="5"/></g>
+      <rect y="462" width="800" height="18" fill="#23220A"/>
+    </svg>
+  </div>
+</div>
+</section>
+
+
+
+
+      </div>
+    </div>
+  </div>
+  <button type="button" class="side" id="next" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="toolbar">
+  <div class="tg tg-l">
+    <button type="button" class="tb" id="zoomOut" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
+    <span class="zoomval" id="zoomVal">100%</span>
+    <button type="button" class="tb" id="zoomIn" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
+    <button type="button" class="tb" id="thumbsBtn" aria-label="Todas las páginas" title="Todas las páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg></button>
+    <button type="button" class="tb" id="playBtn" aria-label="Reproducción automática" aria-pressed="false" title="Reproducción automática"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+  </div>
+  <div class="tg tg-c">
+    <button type="button" class="tb" id="firstBtn" aria-label="Primera página" title="Primera página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+    <button type="button" class="tb" id="prevBtn" aria-label="Página anterior" title="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <label class="pager"><input type="text" id="pageInput" inputmode="numeric" autocomplete="off" aria-label="Página actual: escribe un número y pulsa Intro"><span id="total">/ 14</span></label>
+    <button type="button" class="tb" id="nextBtn" aria-label="Página siguiente" title="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="tb" id="lastBtn" aria-label="Última página" title="Última página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+  </div>
+  <div class="tg tg-r">
+    <button type="button" class="tb tb-pdf" id="pdfBtn" title="Guardar como PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</button>
+    <button type="button" class="tb" id="viewBtn" aria-label="Cambiar a página única" title="Página única / doble"><svg id="icoDouble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg><svg id="icoSingle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" hidden><path d="M7 3h10v18H7z"/></svg></button>
+    <button type="button" class="tb" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+
+<div class="thumbs" id="thumbs" role="dialog" aria-modal="true" aria-labelledby="thumbsTitle" hidden>
+  <div class="thumbs-head"><h2 id="thumbsTitle">Todas las páginas</h2><button type="button" class="close" id="thumbsClose">Cerrar</button></div>
+  <div class="thumbs-grid" id="thumbsGrid"></div>
+</div>
+
+<script>
+(function () {
+  var labels = ['Portada', 'Sumario', 'En un minuto', 'Índices', 'Grandes tecnológicas', 'Datos económicos', 'Internacional', 'Materias primas', 'España', 'Bitcoin', 'Tesoreras de bitcoin', 'Guerras y tensiones', 'Más noticias', 'Próximamente'];
+  var N = labels.length, W = 800, H = 1130, T = 330;
+  var Z = [1, 1.5, 2, 3];
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#scaler > .page'));
+  var vp = $('vp'), book = $('book'), scaler = $('scaler'), input = $('pageInput');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { pref: 'double', dbl: true, spreads: [], cur: 0, zi: 0, s: 0.5, busy: false, play: null };
+  var FX = ['under', 'fx-out-r', 'fx-in-l', 'fx-out-l', 'fx-in-r', 'fx-turn', 'fx-return'];
+
+  try { var saved = localStorage.getItem('aldia-view'); if (saved === 'single' || saved === 'double') st.pref = saved; } catch (e) {}
+  $('total').textContent = '/ ' + N;
+
+  function narrow() { return window.innerWidth < 760; }
+  function buildSpreads() {
+    var s = [];
+    if (st.dbl) { s.push([null, 0]); for (var i = 1; i < N; i += 2) s.push([i, i + 1 < N ? i + 1 : null]); }
+    else { for (var j = 0; j < N; j++) s.push([j]); }
+    st.spreads = s;
+  }
+  function spreadOf(p) { for (var i = 0; i < st.spreads.length; i++) if (st.spreads[i].indexOf(p) > -1) return i; return 0; }
+  function firstOf(i) { var sp = st.spreads[i]; return sp[0] != null ? sp[0] : sp[1]; }
+  function place() {
+    pages.forEach(function (p) { p.classList.remove('slot-l', 'slot-r', 'slot-c'); });
+    st.spreads.forEach(function (sp) {
+      if (st.dbl) { if (sp[0] != null) pages[sp[0]].classList.add('slot-l'); if (sp[1] != null) pages[sp[1]].classList.add('slot-r'); }
+      else pages[sp[0]].classList.add('slot-c');
+    });
+  }
+  function showOnly(i) {
+    var vis = st.spreads[i];
+    pages.forEach(function (p, k) {
+      var on = vis.indexOf(k) > -1;
+      FX.forEach(function (c) { p.classList.remove(c); });
+      p.classList.toggle('on', on);
+      p.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+  function shiftFor(i) { if (!st.dbl) return 0; var sp = st.spreads[i]; if (sp[0] == null) return -W / 2; if (sp[1] == null) return W / 2; return 0; }
+  function applyTransform() { scaler.style.transform = 'scale(' + st.s + ') translateX(' + shiftFor(st.cur) + 'px)'; }
+  function fit() {
+    var across = st.dbl ? 2 : 1;
+    var w = vp.clientWidth, h = vp.clientHeight;
+    var base = Math.max(Math.min((w - 8) / (W * across), (h - 8) / H), 0.05);
+    st.s = base * Z[st.zi];
+    scaler.style.width = (W * across) + 'px';
+    book.style.width = (W * across * st.s) + 'px';
+    book.style.height = (H * st.s) + 'px';
+    applyTransform();
+  }
+
+  function ui() {
+    var sp = st.spreads[st.cur].filter(function (x) { return x != null; });
+    input.value = sp.map(function (x) { return x + 1; }).join('-');
+    $('label').textContent = sp.map(function (x) { return labels[x]; }).join(' · ');
+    var atStart = st.cur === 0, atEnd = st.cur === st.spreads.length - 1;
+    $('prev').disabled = $('prevBtn').disabled = $('firstBtn').disabled = atStart;
+    $('next').disabled = $('nextBtn').disabled = $('lastBtn').disabled = atEnd;
+    $('zoomOut').disabled = st.zi === 0;
+    $('zoomIn').disabled = st.zi === Z.length - 1;
+    $('zoomVal').textContent = Math.round(Z[st.zi] * 100) + '%';
+    $('icoDouble').hidden = !st.dbl;
+    $('icoSingle').hidden = st.dbl;
+    $('viewBtn').setAttribute('aria-label', st.dbl ? 'Cambiar a página única' : 'Cambiar a página doble');
+    $('viewBtn').disabled = narrow();
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, k) {
+      if (sp.indexOf(k) > -1) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#p' + (firstOf(st.cur) + 1)); } catch (e) {}
+  }
+
+  function go(i) {
+    if (i < 0 || i >= st.spreads.length || i === st.cur || st.busy) return;
+    var from = st.spreads[st.cur], to = st.spreads[i], fwd = i > st.cur;
+    st.cur = i; ui(); applyTransform();
+    if (reduce) { showOnly(i); return; }
+    st.busy = true;
+    var el = function (k) { return k == null ? null : pages[k]; };
+    var add = function (e, c) { if (e) e.classList.add(c); };
+    if (!st.dbl) {
+      if (fwd) { add(el(to[0]), 'under'); add(el(from[0]), 'fx-turn'); }
+      else { add(el(from[0]), 'under'); add(el(to[0]), 'fx-return'); }
+    } else if (fwd) {
+      add(el(to[1]), 'under'); add(el(from[1]), 'fx-out-r'); add(el(to[0]), 'fx-in-l');
+    } else {
+      add(el(to[0]), 'under'); add(el(from[0]), 'fx-out-l'); add(el(to[1]), 'fx-in-r');
+    }
+    setTimeout(function () { showOnly(st.cur); st.busy = false; }, 2 * T + 40);
+  }
+  function goPage(p) { go(spreadOf(p)); }
+
+  function setMode(dbl) {
+    var p = firstOf(st.cur);
+    st.dbl = dbl; buildSpreads(); place();
+    st.cur = spreadOf(p);
+    showOnly(st.cur); fit(); ui();
+  }
+  function setZoom(zi) {
+    zi = Math.max(0, Math.min(Z.length - 1, zi));
+    if (zi === st.zi) return;
+    st.zi = zi;
+    vp.classList.toggle('zoomed', zi > 0);
+    fit(); ui();
+    vp.scrollLeft = (vp.scrollWidth - vp.clientWidth) / 2;
+    vp.scrollTop = 0;
+  }
+
+  book.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    var g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); goPage(+g.getAttribute('data-goto')); return; }
+    if (st.zi > 0) return;
+    var p = e.target.closest('.page');
+    if (!p) return;
+    if (p.classList.contains('slot-l')) go(st.cur - 1);
+    else if (p.classList.contains('slot-r')) go(st.cur + 1);
+    else { var r = p.getBoundingClientRect(); go(e.clientX - r.left < r.width / 2 ? st.cur - 1 : st.cur + 1); }
+  });
+  book.addEventListener('mousemove', function (e) {
+    var p = e.target.closest('.page');
+    var left = p ? (p.classList.contains('slot-l') || (p.classList.contains('slot-c') && e.clientX - p.getBoundingClientRect().left < p.getBoundingClientRect().width / 2)) : false;
+    book.classList.toggle('left', left);
+  });
+
+  var drag = null, moved = false;
+  vp.addEventListener('pointerdown', function (e) {
+    if (st.zi === 0 || e.button !== 0 || e.pointerType === 'touch') return;
+    drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; moved = false;
+    vp.classList.add('grabbing');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    vp.scrollLeft = drag.l - dx; vp.scrollTop = drag.t - dy;
+  });
+  window.addEventListener('pointerup', function () { if (drag) { drag = null; vp.classList.remove('grabbing'); } });
+
+  var sx = null;
+  book.addEventListener('touchstart', function (e) { sx = st.zi === 0 ? e.touches[0].clientX : null; }, { passive: true });
+  book.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? st.cur + 1 : st.cur - 1); }
+  });
+
+  $('prev').addEventListener('click', function () { go(st.cur - 1); });
+  $('next').addEventListener('click', function () { go(st.cur + 1); });
+  $('prevBtn').addEventListener('click', function () { go(st.cur - 1); });
+  $('nextBtn').addEventListener('click', function () { go(st.cur + 1); });
+  $('firstBtn').addEventListener('click', function () { go(0); });
+  $('lastBtn').addEventListener('click', function () { go(st.spreads.length - 1); });
+  $('zoomIn').addEventListener('click', function () { setZoom(st.zi + 1); });
+  $('zoomOut').addEventListener('click', function () { setZoom(st.zi - 1); });
+  $('viewBtn').addEventListener('click', function () {
+    st.pref = st.dbl ? 'single' : 'double';
+    try { localStorage.setItem('aldia-view', st.pref); } catch (e) {}
+    setMode(st.pref === 'double');
+  });
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var n = parseInt(input.value, 10);
+    if (n >= 1 && n <= N) goPage(n - 1); else ui();
+    input.blur();
+  });
+  input.addEventListener('blur', ui);
+
+  function setPlay(on) {
+    if (st.play) { clearInterval(st.play); st.play = null; }
+    if (on) {
+      if (st.cur === st.spreads.length - 1) go(0);
+      st.play = setInterval(function () {
+        if (st.cur >= st.spreads.length - 1) { setPlay(false); return; }
+        go(st.cur + 1);
+      }, 4000);
+    }
+    $('playBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('playIco').hidden = on; $('pauseIco').hidden = !on;
+  }
+  $('playBtn').addEventListener('click', function () { setPlay(!st.play); });
+
+  $('pdfBtn').addEventListener('click', function () { setPlay(false); window.print(); });
+  var fsOk = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+  if (!fsOk) $('fsBtn').hidden = true;
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      var r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  });
+
+  var grid = $('thumbsGrid');
+  pages.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', 'Página ' + (i + 1) + ': ' + labels[i]);
+    var box = document.createElement('span'); box.className = 'thumb-box';
+    var c = p.cloneNode(true);
+    c.className = 'thumb-page'; c.removeAttribute('id'); c.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+    Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (x) { x.setAttribute('tabindex', '-1'); });
+    box.appendChild(c);
+    var cap = document.createElement('span'); cap.className = 'thumb-cap';
+    cap.textContent = String(i + 1).padStart(2, '0') + ' · ' + labels[i];
+    b.appendChild(box); b.appendChild(cap);
+    b.addEventListener('click', function () { closeThumbs(); goPage(i); });
+    grid.appendChild(b);
+  });
+  function openThumbs() { $('thumbs').hidden = false; ui(); var cur = grid.querySelector('[aria-current="page"]') || grid.firstChild; if (cur) cur.focus(); }
+  function closeThumbs() { $('thumbs').hidden = true; $('thumbsBtn').focus(); }
+  $('thumbsBtn').addEventListener('click', openThumbs);
+  $('thumbsClose').addEventListener('click', closeThumbs);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target === input) return;
+    if (!$('thumbs').hidden) { if (e.key === 'Escape') closeThumbs(); return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(st.cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(st.cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(st.spreads.length - 1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); setZoom(st.zi + 1); }
+    else if (k === '-') { e.preventDefault(); setZoom(st.zi - 1); }
+    else if (k === '0') { e.preventDefault(); setZoom(0); }
+  });
+
+  function onResize() {
+    var want = !narrow() && st.pref === 'double';
+    if (want !== st.dbl) setMode(want); else { fit(); ui(); }
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(vp);
+
+  st.dbl = !narrow() && st.pref === 'double';
+  buildSpreads(); place();
+  var m = /^#p(\d+)$/.exec(location.hash || '');
+  var startPage = m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  st.cur = spreadOf(startPage);
+  scaler.style.transition = 'none';
+  showOnly(st.cur); fit(); ui();
+  requestAnimationFrame(function () { scaler.style.transition = ''; });
+})();
+</script>
+
+</body></html>
